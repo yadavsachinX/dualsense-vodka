@@ -4,10 +4,9 @@
 //! A DualSense either rumbles (a report with the vibration-emulation bits) or plays haptics (an all-zero report puts
 //! it back), never both: rumble mode mutes the haptics and the speaker. So while haptics stream to a pad, the pad is
 //! never let into rumble mode. Every layer report goes out without those bits and without motors, and the motors
-//! are played in the haptics instead ([`motors`]), as the PS5 mixes rumble into them. Trigger effects and the light
-//! bar go through as the layer sent them.
+//! are played in the haptics instead ([`motors`]), as the PS5 mixes rumble into them. Trigger effects pass through.
+//! Active lighting and speaker settings take priority over conflicting layer updates.
 
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, AtomicUsize, Ordering};
 
 use windows_sys::Win32::Devices::HumanInterfaceDevice::{HIDD_ATTRIBUTES, HidD_GetAttributes};
@@ -17,49 +16,28 @@ use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::System::Memory::{PAGE_READWRITE, VirtualProtect};
 use windows_sys::core::BOOL;
 
+use crate::output::{self, flags_at};
+#[cfg(test)]
 use crate::reports::crc32;
 use crate::{haptics, hook, pad};
 
 type WriteFileFn = unsafe extern "system" fn(HANDLE, *const u8, u32, *mut u32, *mut OVERLAPPED) -> BOOL;
 
 static REAL: AtomicUsize = AtomicUsize::new(0);
-/// The motors the layer last asked for: heavy (left) in the high byte, light (right) in the low one.
-static MOTORS: AtomicU32 = AtomicU32::new(0);
-/// The last DualSense report the layer wrote, as it wrote it, and whether it was for Bluetooth.
-static LAST: Mutex<Option<(Vec<u8>, bool)>> = Mutex::new(None);
+// Keep different transports independent even when both are connected.
+static MOTORS: [AtomicU32; 2] = [const { AtomicU32::new(0) }; 2];
 
-/// Where a DualSense state report's flags start, and whether it is the Bluetooth one (USB 0x02, Bluetooth 0x31).
-fn flags_at(report: &[u8]) -> Option<(usize, bool)> {
-    match report {
-        [0x02, ..] if report.len() >= 48 => Some((1, false)),
-        [0x31, _, 0x10, ..] if report.len() >= 78 => Some((3, true)),
-        _ => None,
-    }
+pub fn disconnected(bluetooth: bool) {
+    MOTORS[bluetooth as usize].store(0, Ordering::Release);
 }
 
-/// The layer's motors, 0 to 1: (heavy, light).
 pub fn motors() -> (f32, f32) {
-    let m = MOTORS.load(Ordering::Relaxed);
+    let m = MOTORS[haptics::streaming_on(true) as usize].load(Ordering::Acquire);
     (f32::from((m >> 8) as u8) / 255.0, f32::from(m as u8) / 255.0)
 }
 
-/// `report` with the flag bits in `clear` and the motors cleared (on Bluetooth with its CRC made again).
-fn without(report: &[u8], clear: u8) -> Option<Vec<u8>> {
-    let (at, bluetooth) = flags_at(report)?;
-    let mut r = report.to_vec();
-    r[at] &= !clear;
-    r[at + 2] = 0;
-    r[at + 3] = 0;
-    if bluetooth {
-        let crc = crc32(&[&[0xA2], &r[..74]]);
-        r[74..78].copy_from_slice(&crc.to_le_bytes());
-    }
-    Some(r)
-}
-
-/// `report` without motors or vibration-emulation bits.
 pub fn quiet(report: &[u8]) -> Option<Vec<u8>> {
-    without(report, 0x03)
+    output::merge(report, true, false, Default::default())
 }
 
 fn is_dualsense(handle: HANDLE) -> bool {
@@ -79,29 +57,19 @@ unsafe extern "system" fn write_file(h: HANDLE, buf: *const u8, len: u32, writte
         if let Some((at, bluetooth)) = flags_at(report)
             && is_dualsense(h)
         {
-            // A report without the bits leaves the motors off.
-            let on = report[at] & 0x03 != 0;
-            let (heavy, light) = if on { (report[at + 3], report[at + 2]) } else { (0, 0) };
-            MOTORS.store(u32::from(heavy) << 8 | u32::from(light), Ordering::Relaxed);
-            *LAST.lock().unwrap_or_else(|e| e.into_inner()) = Some((report.to_vec(), bluetooth));
-            if haptics::LOG_BURSTS.load(std::sync::atomic::Ordering::Relaxed) {
+            crate::trigger::observe(bluetooth, &report[at..]);
+            let streaming = haptics::streaming_on(bluetooth);
+            let request = output::request(&report[at..]);
+            if let Some(m) = request {
+                MOTORS[bluetooth as usize].store(m, Ordering::Release);
+            }
+            if haptics::LOG_BURSTS.load(Ordering::Relaxed) {
                 crate::log!(
-                    "layer report: flags {:02x} {:02x}, motors heavy {} light {}{}",
-                    report[at], report[at + 1], heavy, light,
-                    if haptics::streaming() && on { " (sent without rumble)" } else { "" }
+                    "layer report: flags {:02x} {:02x}, motors {:?}, streaming {}",
+                    report[at], report[at + 1], request.map(|m| ((m >> 8) as u8, m as u8)), streaming
                 );
             }
-            let mut out = if haptics::streaming() && on { quiet(report) } else { None };
-            // Ours (the light bar and player lights) over the layer's.
-            let lights = crate::lights::current();
-            if lights != crate::lights::Shown::default() {
-                let r = out.get_or_insert_with(|| report.to_vec());
-                crate::lights::apply(&mut r[at..], lights);
-                if bluetooth {
-                    let crc = crc32(&[&[0xA2], &r[..74]]);
-                    r[74..78].copy_from_slice(&crc.to_le_bytes());
-                }
-            }
+            let out = output::merge(report, streaming, streaming && pad::speaker_active(), crate::lights::current());
             if let Some(q) = out {
                 // SAFETY: the caller's arguments, with our buffer.
                 return unsafe { write_now(real, h, &q, written, ov) };
@@ -133,20 +101,10 @@ unsafe fn write_now(real: WriteFileFn, h: HANDLE, r: &[u8], written: *mut u32, o
     }
 }
 
-/// When a haptics stream ends: the layer's last report again, if its motors run (the pad rumbles again), without
-/// its trigger effects (they are on the pad already).
-pub fn stream_ended() {
-    let Some((report, bluetooth)) = LAST.lock().unwrap_or_else(|e| e.into_inner()).clone() else {
-        return;
-    };
-    let Some((at, _)) = flags_at(&report) else { return };
-    if report[at] & 0x03 != 0 && (report[at + 2] != 0 || report[at + 3] != 0) {
-        let mut r = report;
-        r[at] &= !0x0C;
-        if bluetooth {
-            let crc = crc32(&[&[0xA2], &r[..74]]);
-            r[74..78].copy_from_slice(&crc.to_le_bytes());
-        }
+/// Restore only the current motor request on the link that stopped playing.
+pub fn stream_ended(bluetooth: bool) {
+    let m = MOTORS[bluetooth as usize].load(Ordering::Acquire);
+    if let Some(r) = output::restore(bluetooth, m) {
         pad::send_raw(bluetooth, &r);
     }
 }

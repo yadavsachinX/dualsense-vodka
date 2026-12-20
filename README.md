@@ -1,23 +1,19 @@
-# DualSense PS5
+# DualSense for VODKA and compatible PC layers
 
-A mod for GTA VI on PC that makes a DualSense feel the way the game's PS5 version drives it. Made for the
-Xbox Series build **1.0.2.1** of the game. It runs on the layers that play that build (VODKA, larp, VIctory,
-darner).
+This fork of [StuartVoid’s DualSense PS5](https://github.com/StuartVoid/dualsense-ps5-compatibility)
+combines haptics, rumble, controller audio and lighting for GTA VI Xbox Series build **1.0.2.1**.
+It also adds [optional adaptive trigger cues](#adaptive-trigger-cues) for selected gameplay events.
 
-## Do I need VODKA?
-
-**No.** The mod finds the game in memory by itself and opens the DualSense by itself. It works with any PC layer
-that runs the Xbox build 1.0.2.1 and loads `.dll` files from a `mods` folder before the game starts (VODKA,
-larp/LarpCity, VIctory, darner).
-
-Status: first release. All its tests pass, but it has not yet been tried in game on every layer. Look in
-`dualsense-ps5.log` if something does not work.
+**Experimental.** The Windows x64 build and portable tests have been checked. In-game behavior,
+controller feel and release timing still need testing on physical hardware.
 
 ## Requirements
 
-- GTA VI, Xbox Series build 1.0.2.1 (PC), on a layer as above.
+- GTA VI, Xbox Series build 1.0.2.1 (PC), on a PC layer that loads DLLs from `mods` before startup.
+  Supported targets include VODKA, larp/LarpCity, VIctory and darner.
 - A DualSense (or DualSense Edge), over USB or Bluetooth, on Windows 10 or 11.
-- Nothing else: the C runtime is inside the DLL, so no Visual C++ Redistributable is needed.
+- [ViceHook](https://github.com/0x000NULL/vicehook) for game-state indicators and optional trigger cues.
+  Basic haptics, speaker output and game-supplied colours work independently of ViceHook.
 
 ## Features
 
@@ -37,25 +33,70 @@ Status: first release. All its tests pass, but it has not yet been tried in game
 
 ## Install
 
+Close the game and back up your DLL and INI outside `mods`. If upgrading, keep your existing INI.
+The new trigger cues default to off when the key is absent.
+
 1. Put `dualsense-ps5.dll` and `dualsense-ps5.ini` in the game's `mods` folder (the one your layer loads mods from).
-2. Nothing to turn off. With `haptics=1` the mod switches off VODKA's and larp's own DualSense haptics as it loads
+2. With `haptics=1` the mod switches off VODKA's and larp's own DualSense haptics as it loads
    (`LARP_DS_HAPTICS=0`), so they play once. On another layer that has its own, turn those off.
 3. Start the game. `mods\dualsense-ps5.log` lists each part and whether it was placed.
 
-Settings are in `dualsense-ps5.ini`. Delete the DLL to uninstall.
+Restart after changing settings. To roll back, restore both backups. To uninstall, remove the DLL.
 
-## Known limits
+## Adaptive trigger cues
 
-- The game's own vibration setting is not read. Turn `haptics` off in the ini instead.
-- The light bar stays your layer's.
-- A DualSense either rumbles or plays haptics, not both: rumble mode mutes the haptics and the speaker. While
-  haptics stream, the mod takes the motors out of the layer's own reports as they go to the pad and plays them in
-  the haptics instead, as a low hum on the left actuator (heavy motor) and a higher one on the right (light motor),
-  as the PS5 mixes rumble into its haptics. Trigger effects and the light bar go through unchanged. The mod sees
-  the reports through the `WriteFile` the layer's executable imports; a layer that writes to the pad some other
-  way can still put it in rumble mode.
-- Every hook checks the game code it replaces first. On another build, or where another mod already changed that
-  code, that part is skipped and the log says so.
+With one controller connected and ViceHook loaded, set these keys in the existing
+`[dualsense-ps5]` section of [dualsense-ps5.ini](dualsense-ps5.ini).
+
+```ini
+scene_triggers=1
+lightbar=1
+```
+
+The cues reuse the indicator readings. The layer report hook must be active so the mod can
+see when a native effect takes control. Set `scene_triggers=0` to disable the added cues.
+
+| Event | Trigger | Requested duration | Indicator setting |
+| --- | --- | ---: | --- |
+| Enter a vehicle | R2 | 150 ms | `lightbar_fuel=1` |
+| Fuel falls to 15% or below | L2 | 110 ms | `lightbar_fuel=1` |
+| Suspicion reaches 50% | L2 | 90 ms | `lightbar_stealth=1` |
+| Detection begins | L2 | 140 ms | `lightbar_stealth=1` |
+| Magazine indicator drops a level | R2 | 90 ms | `player_lights=ammo` |
+| Wanted level rises | Both | 110 ms | Wanted or player lights enabled |
+| Health falls by at least 5 percentage points in one sample | Both | 130 ms | `lightbar_base=health` |
+| Stamina falls to 20% or below | L2 | 90 ms | `lightbar_base=stamina` |
+
+Choose health or stamina as the base. The magazine indicator tracks quarters of a magazine,
+so changing weapons can also cause a cue. There is no dedicated signal for each shot,
+braking, menus or individual cutscenes.
+
+Custom cues use strength **1 of 8** in the last four trigger zones and share a three-second
+cooldown. Native effects keep their original strength. If the layer takes over one trigger,
+the worker releases only the side it still controls. It retries a failed release twice and
+stops issuing cues after an unresolved write failure. A crash, disconnect or delayed write
+can prevent timely release. If resistance persists, stop using the effect, close the game
+and power off the controller. Avoid forcing the trigger.
+
+## How simultaneous output works
+
+The mod mixes motor requests into streamed haptics because the controller’s native rumble
+mode can silence haptics and speaker audio. It handles both rumble flags, preserves the last
+motor request across trigger-only updates, and clears it on a flagged stop or empty state.
+It protects active speaker routing, applies the current lights and recalculates Bluetooth
+checksums after editing the report.
+
+USB and Bluetooth track motor requests separately. One audio stream runs at a time.
+Controllers on the same transport share motor state. Layers that bypass the intercepted
+`WriteFile` call can still override outputs.
+
+## Troubleshooting
+
+- Check `mods/dualsense-ps5.log` for missing hooks. The mod skips hooks when the game bytes
+  differ from the expected build or another mod has changed them.
+- For missing cues, check ViceHook, the indicator settings above and the controller count.
+  Temporarily enable `log_haptics=1` to inspect layer reports, then turn logging off.
+- The mod does not read the game’s vibration setting. Use `haptics=0` in the INI.
 
 ## For layer authors
 
@@ -70,15 +111,36 @@ The DLL exports these `extern "C" fn() -> u8` a layer can ask, through `GetModul
 - `dualsense_ps5_lights`: 1 since 1.1.0. The mod drives the light bar and the player lights, the game's own PS5
   colours included, and writes them into your DualSense reports as they go out. Leave them alone.
 
-## Build
+## Build and test
 
-`cargo build --release` (Rust 1.88+, MSVC). The DLL is `target\release\dualsense_ps5.dll`. Rename it to
-`dualsense-ps5.dll`.
+Use Rust 1.88 or newer and a C compiler for the bundled Opus encoder. On Windows with MSVC,
+run the following from the repository root.
+
+```sh
+cargo build --locked --release
+cargo test --locked --release --lib
+```
+
+Rename `target/release/dualsense_ps5.dll` to `dualsense-ps5.dll` for installation.
+For a Windows GNU cross-build with MinGW-w64 and the Rust target installed, run
+`cargo build --locked --release --target x86_64-pc-windows-gnu`.
+
+The [portable tests](portable/src/lib.rs) use the same Rust modules and bundled encoder
+with simulated controller writes. Run them from the repository root on Linux.
+
+```sh
+cargo test --locked --manifest-path portable/Cargo.toml
+```
+
+For a hardware check, test USB and Bluetooth separately. Check menu ticks, speaker audio
+during rumble, light changes during trigger effects, motor stops and reconnects.
+Verify that disabling cues restores the layer’s trigger behavior.
 
 ## Credits and licence
 
-GPL-3.0-or-later (LICENSE).
+[GPL-3.0-or-later](LICENSE).
 
+- Trigger packet reference from [Nielk1’s DualSense effect factories](https://gist.github.com/Nielk1/6d54cc2c00d2201ccb8c2720ad7538db).
 - Haptics port: lobomfz, VIctory-xmem#273. Bluetooth haptics, speaker and the standalone mod: StuartVoid.
 - PS5 feel, engine haptics, rumble levels, speed limiter and speaker routing: ported from
   [DualSense PS5 Parity 1.3](https://github.com/Chris346logo/dualsense-ps5-parity) (GPL-3.0-or-later).

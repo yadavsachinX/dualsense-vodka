@@ -51,11 +51,16 @@ static BAND: AtomicBool = AtomicBool::new(false);
 /// Linear gain, as f32 bits.
 static GAIN: AtomicU32 = AtomicU32::new(0);
 /// A haptics stream to a pad (USB or Bluetooth) is open, and it sounded in the last quarter second.
-static STREAMING: AtomicBool = AtomicBool::new(false);
+// A single playback worker chooses one transport at a time.
+static STREAMING: AtomicU32 = AtomicU32::new(0);
+
+pub fn streaming_on(bluetooth: bool) -> bool {
+    STREAMING.load(Ordering::Acquire) == if bluetooth { 2 } else { 1 }
+}
 static PLAYING: AtomicBool = AtomicBool::new(false);
 
 pub fn streaming() -> bool {
-    STREAMING.load(Ordering::Acquire)
+    STREAMING.load(Ordering::Acquire) != 0
 }
 
 pub fn playing() -> bool {
@@ -395,7 +400,7 @@ mod player {
     struct Streaming;
     impl Streaming {
         fn new() -> Streaming {
-            STREAMING.store(true, Ordering::Release);
+            STREAMING.store(1, Ordering::Release);
             pad::to_haptics(false);
             Streaming
         }
@@ -403,8 +408,8 @@ mod player {
     impl Drop for Streaming {
         fn drop(&mut self) {
             PLAYING.store(false, Ordering::Release);
-            STREAMING.store(false, Ordering::Release);
-            crate::layer::stream_ended();
+            STREAMING.store(0, Ordering::Release);
+            crate::layer::stream_ended(false);
         }
     }
 
@@ -424,7 +429,7 @@ mod player {
         /// Reports of silence after which the motors are the layer's again (~250 ms).
         const HOLD: u32 = 24;
         crate::log!("haptics: playing over Bluetooth");
-        STREAMING.store(true, Ordering::Release);
+        STREAMING.store(2, Ordering::Release);
         pad::to_haptics(true);
         let mut hum = Hum { t: 0 };
         let _routed = Routed::new();
@@ -480,8 +485,8 @@ mod player {
             counter = counter.wrapping_add(1);
         }
         PLAYING.store(false, Ordering::Release);
-        STREAMING.store(false, Ordering::Release);
-        crate::layer::stream_ended();
+        STREAMING.store(0, Ordering::Release);
+        crate::layer::stream_ended(true);
         if failed >= 20 {
             crate::log!("haptics: the Bluetooth pad stopped taking haptics reports");
         }

@@ -4,6 +4,7 @@
 pub struct Config {
     /// The game's haptic sounds on the pad's actuators (USB audio, or Bluetooth reports).
     pub haptics: bool,
+    pub scene_triggers: bool,
     /// Our gain on them in dB, -24 to 24; `None`: 8 dB, or 0 dB when `ps5_feel` puts the game's own +20 dB in.
     pub haptics_gain_db: Option<f32>,
     /// The PS5's haptic gain and band limit, engine haptics, motor levels, player 1 light.
@@ -22,7 +23,7 @@ pub struct Config {
 
 impl Default for Config {
     fn default() -> Config {
-        Config { haptics: true, haptics_gain_db: None, ps5_feel: true, speed_limiter: false, speaker: true, speaker_volume: 100, log_haptics: false, lights: Default::default() }
+        Config { scene_triggers: false, haptics: true, haptics_gain_db: None, ps5_feel: true, speed_limiter: false, speaker: true, speaker_volume: 100, log_haptics: false, lights: Default::default() }
     }
 }
 
@@ -38,6 +39,7 @@ impl Config {
             let value = value.trim();
             let on = value == "1" || value.eq_ignore_ascii_case("true") || value.eq_ignore_ascii_case("on");
             match key.trim() {
+                "scene_triggers" => c.scene_triggers = on,
                 "haptics" => c.haptics = on,
                 "haptics_gain_db" => {
                     c.haptics_gain_db = value.parse::<f32>().ok().filter(|v| v.is_finite()).map(|v| v.clamp(-24.0, 24.0))
@@ -95,7 +97,7 @@ mod tests {
         let c = Config::parse("[dualsense-ps5]\nhaptics=0\n; speaker=0\nspeed_limiter=1\nhaptics_gain_db=40\n");
         assert_eq!(
             c,
-            Config { haptics: false, haptics_gain_db: Some(24.0), ps5_feel: true, speed_limiter: true, speaker: true, speaker_volume: 100, log_haptics: false, lights: Default::default() }
+            Config { scene_triggers: false, haptics: false, haptics_gain_db: Some(24.0), ps5_feel: true, speed_limiter: true, speaker: true, speaker_volume: 100, log_haptics: false, lights: Default::default() }
         );
         let l = Config::parse("lightbar_base=stamina\nplayer_lights=wanted\nlightbar_fuel=0\n").lights;
         assert_eq!((l.base, l.leds, l.fuel), (crate::indicator::Base::Stamina, crate::indicator::Leds::Wanted, false));

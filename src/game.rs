@@ -141,9 +141,9 @@ impl Stealth {
     }
 }
 
-fn sample(cfg: &Settings, stealth: &mut Stealth) -> Sample {
+fn sample(cfg: &Settings, stealth: &mut Stealth) -> Option<Sample> {
     let mut s = Sample::default();
-    let Some(ped) = call(PLAYER_PED, &[], 2).filter(valid) else { return s };
+    let ped = call(PLAYER_PED, &[], 2).filter(valid)?;
     let [lo, hi] = ped;
     match cfg.base {
         Base::Health => {
@@ -197,17 +197,22 @@ fn sample(cfg: &Settings, stealth: &mut Stealth) -> Sample {
         s.suspicion = stealth.suspicion;
         s.detected = stealth.detected;
     }
-    s
+    Some(s)
 }
 
 extern "C" fn script() {
     let cfg = SETTINGS.lock().unwrap_or_else(|e| e.into_inner()).unwrap_or_default();
     let mut state = indicator::State::default();
     let mut stealth = Stealth::default();
+    let mut detector = crate::cues::Detector::default();
     let start = Instant::now();
     loop {
         let now = start.elapsed().as_millis() as u64;
-        let s = sample(&cfg, &mut stealth);
+        let reading = sample(&cfg, &mut stealth);
+        if let Some(cue) = detector.sample(reading, now) {
+            crate::trigger::submit(cue);
+        }
+        let s = reading.unwrap_or_default();
         crate::lights::set_indicator(indicator::evaluate(&s, &cfg, now, &mut state));
         // SAFETY: ViceHook's export, in its script fiber.
         unsafe { (vh().wait)(40) };

@@ -97,6 +97,11 @@ fn lock() -> std::sync::MutexGuard<'static, Vec<Arc<Pad>>> {
     PADS.lock().unwrap_or_else(|e| e.into_inner())
 }
 
+pub fn single() -> Option<Arc<Pad>> {
+    let pads = lock();
+    (pads.len() == 1).then(|| pads[0].clone())
+}
+
 /// Whether a DualSense is connected.
 pub fn present() -> bool {
     PRESENT.load(Ordering::Relaxed)
@@ -105,6 +110,10 @@ pub fn present() -> bool {
 /// The first DualSense on Bluetooth.
 pub fn bluetooth() -> Option<Arc<Pad>> {
     lock().iter().find(|p| p.bluetooth).cloned()
+}
+
+pub fn speaker_active() -> bool {
+    AUDIO.load(Ordering::Acquire) == Audio::Speaker as u8
 }
 
 /// Puts every pad's sound on its speaker, or gives it its own path back.
@@ -152,11 +161,12 @@ pub fn send_raw(bluetooth: bool, report: &[u8]) {
 
 /// On the way out: the pads' own sound path back, if the speaker ever played.
 pub fn release() {
-    if EVER.load(Ordering::Relaxed)
-        && let Ok(pads) = PADS.try_lock()
+    if let Ok(pads) = PADS.try_lock()
     {
         for pad in pads.iter() {
             if pad.writing.try_lock().is_ok() {
+                crate::trigger::shutdown(pad);
+                if !EVER.load(Ordering::Relaxed) { continue; }
                 pad.send(&state_report(pad.bluetooth, pad.length, Audio::Restored, crate::lights::Shown::default()));
             }
         }
@@ -244,6 +254,9 @@ fn scan() {
         gone
     };
     for pad in gone {
+        if !lock().iter().any(|p| p.bluetooth == pad.bluetooth) {
+            crate::layer::disconnected(pad.bluetooth);
+        }
         crate::log!("pad: a DualSense went away ({})", if pad.bluetooth { "Bluetooth" } else { "USB" });
     }
     for path in paths {

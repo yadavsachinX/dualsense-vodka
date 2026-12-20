@@ -24,7 +24,7 @@ fn listed(root: &Path, mk: &str, var: &str) -> Vec<PathBuf> {
 }
 
 fn main() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("third-party").join("opus-1.5.2");
+    let root = Path::new(file!()).parent().unwrap().join("third-party").join("opus-1.5.2");
     println!("cargo:rerun-if-changed={}", root.display());
     let x86 = std::env::var("CARGO_CFG_TARGET_ARCH").as_deref() == Ok("x86_64");
     let msvc = std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc");
@@ -83,13 +83,21 @@ fn main() {
             }
         }
     };
+    // GNU ld resolves archives left to right. Keep the SIMD objects in the
+    // same archive as the dispatch tables that reference them.
+    let mut objects = Vec::new();
     if !sse41.is_empty() {
         let mut b = cc::Build::new();
         setup(&mut b);
         if msvc && !b.get_compiler().is_like_clang_cl() {
             common.extend(sse41);
         } else {
-            b.flag("-msse4.1").files(&sse41).compile("opus_sse41");
+            b.flag("-msse4.1").files(&sse41);
+            if msvc {
+                b.compile("opus_sse41");
+            } else {
+                objects.extend(b.compile_intermediates());
+            }
         }
     }
     if !avx2.is_empty() {
@@ -100,9 +108,14 @@ fn main() {
         } else {
             b.flag("-mavx2").flag("-mfma").flag("-mavx");
         }
-        b.files(&avx2).compile("opus_avx2");
+        b.files(&avx2);
+        if msvc {
+            b.compile("opus_avx2");
+        } else {
+            objects.extend(b.compile_intermediates());
+        }
     }
     let mut b = cc::Build::new();
     setup(&mut b);
-    b.files(&common).compile("opus");
+    b.objects(objects).files(&common).compile("opus");
 }
