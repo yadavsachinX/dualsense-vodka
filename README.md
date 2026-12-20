@@ -1,21 +1,48 @@
 <div align="center">
 
-# DualSense for VODKA
+<a href="#audio-output"><img src="docs/cover.svg" width="100%" alt="DualSense for VODKA — choose where you hear calls and radio"></a>
 
-**GTA VI · Xbox Series build 1.0.2.1 · Windows 10 / 11 · USB + Bluetooth**
+<a href="#quick-start"><img src="docs/setup.svg" width="24%" alt="Quick start"></a> <a href="#audio-output"><img src="docs/audio.svg" width="24%" alt="PC audio"></a> <a href="#trigger-map"><img src="docs/map.svg" width="24%" alt="Triggers"></a> <a href="#troubleshooting"><img src="docs/fix.svg" width="24%" alt="Troubleshooting"></a>
 
-[Haptics](#signal-path) · [Speaker](#presets) · [Light bar](#lights) · [Adaptive triggers](#trigger-map) · [Build and test](#build-and-test)
-
-<a href="#trigger-map"><img src="docs/outputs.svg" width="100%" alt="Controller output map. Select to explore L2, R2 and shared cues."></a>
-
-<a href="#quick-start"><img src="docs/setup.svg" width="32%" alt="Quick start"></a> <a href="#trigger-map"><img src="docs/map.svg" width="32%" alt="Explore cues"></a> <a href="#troubleshooting"><img src="docs/fix.svg" width="32%" alt="Troubleshoot"></a>
+**[Open the preset builder](docs/cue-explorer.html)** · [Controller map](#controller-map) · [Light bar](#lights) · [Build and test](#build-and-test)
 
 </div>
 
-This fork of [StuartVoid’s DualSense PS5](https://github.com/StuartVoid/dualsense-ps5-compatibility) mixes rumble into haptics while preserving speaker audio, lights and native trigger effects. Optional event cues add brief resistance to L2 and R2.
+# DualSense for VODKA
+
+Feel the engine through the grips, see wanted stars on the player LEDs and choose where calls and police radio play. This [DualSense PS5 fork](https://github.com/StuartVoid/dualsense-ps5-compatibility) targets **GTA VI Xbox Series build 1.0.2.1** on Windows 10 and 11.
+
+## Audio output
+
+**Want the sound in your headphones and the feedback in your hands?** Close the game, change just this line under `[dualsense-ps5]` in your existing `mods/dualsense-ps5.ini`, then restart.
+
+```ini
+speaker=0
+```
+
+| Choose your output | Calls and police radio | Haptics, rumble, triggers and LEDs |
+| --- | --- | --- |
+| [PC audio preset](docs/pc-audio.ini) · `speaker=0` | Normal game output | Keep their own settings |
+| [Default preset](dualsense-ps5.ini) · `speaker=1` | Controller speaker when available | Keep their own settings |
+| [Quieter speaker](#presets) · `speaker_volume=35` | Controller at reduced volume | Keep their own settings |
+
+**Keep `haptics=1` for tactile feedback.** If you already use `scene_triggers=1`, leave it enabled. Both downloadable INIs start with optional cues off. Edit your current file to preserve custom settings.
+
+<details>
+<summary><strong>Why can I still hear sound through the controller?</strong></summary>
+
+The switch controls the mod’s [speaker routing](src/lib.rs). It does not change the Windows output device, silence other apps or remove mechanical noise. Choose your headphones or PC speakers as the game output. Leave the DualSense USB audio endpoint enabled because the actuators use its other channels. On Bluetooth, haptic packets continue independently of speaker audio.
+
+Setting `speaker_volume=0` can silence routed dialogue. Use `speaker=0` to keep it in the normal game mix. Restore `speaker=1` and restart to route it back to the pad.
+
+</details>
+
+## Controller map
+
+<a href="docs/cue-explorer.html"><img src="docs/outputs.svg" width="100%" alt="Controller diagram with speaker, haptics, lights, L2 and R2. Open the preset builder."></a>
 
 > [!TIP]
-> **[Open the offline cue explorer](docs/cue-explorer.html)** · On the file page, select **Download raw file** and open the saved HTML in a browser. Pick any of eight events, see the active triggers and download a matching INI preset. The preview runs locally without controller access.
+> **[Try all eight events](docs/cue-explorer.html)** · Choose **Download raw file** on GitHub and open the saved HTML locally. Switch between PC and controller audio, preview the trigger response and export an INI. The preview works offline without touching the controller.
 
 > [!NOTE]
 > Experimental build. The Windows x64 DLL compiled and 22 portable tests passed with simulated writes. In-game timing and physical controller behavior still need verification.
@@ -299,4 +326,4 @@ Verify that disabling cues restores the layer’s trigger behavior.
 - Bluetooth haptics report layout: Sdore's research in [SAxense](https://apps.sdore.me/SAxense). No code was copied.
 - libopus 1.5.2 (Xiph.Org, BSD-3-Clause, `third-party/opus-1.5.2/COPYING`).
 
-[↑ Back to the controller](#dualsense-for-vodka) · [Presets](#presets) · [Troubleshooting](#troubleshooting)
+[↑ Back to the controller](#dualsense-for-vodka) · [Audio output](#audio-output) · [Presets](#presets) · [Troubleshooting](#troubleshooting)

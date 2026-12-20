@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 320" role="img" aria-labelledby="title">
+<title id="title">DualSense for VODKA. Keep the feel. Choose where you hear it.</title>
+<defs>
+<linearGradient id="night" x2="1" y2=".25"><stop stop-color="#071121"/><stop offset=".52" stop-color="#171538"/><stop offset="1" stop-color="#522261"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffca78"/><stop offset=".54" stop-color="#ff608e"/><stop offset="1" stop-color="#b245ca"/></linearGradient>
+<linearGradient id="light"><stop stop-color="#42efe6"/><stop offset="1" stop-color="#d9a0ff"/></linearGradient>
+<pattern id="holes" width="7" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#aab6d1"/></pattern>
+<clipPath id="frame"><rect width="960" height="320" rx="22"/></clipPath>
+<clipPath id="disc"><circle cx="615" cy="152" r="138"/></clipPath>
+<style>
+@media (prefers-reduced-motion:no-preference){
+ #wave{animation:drift 9s linear infinite}
+ @keyframes drift{to{stroke-dashoffset:-450}}
+}
+</style></defs>
+<g clip-path="url(#frame)">
+<rect width="960" height="320" fill="url(#night)"/>
+<g clip-path="url(#disc)"><rect x="470" width="315" height="310" fill="url(#sun)"/>
+<path d="M470 68H900M470 80H900M470 95H900M470 114H900M470 135H900M470 161H900M470 190H900" stroke="#632055" stroke-width="4"/></g>
+<path d="M442 211V183h43v-25h13v-17h10v17h14v32h20v-57h37v-27h33v67h38v-30h39v58h139v-90h37v56h14v-32h18v-30h10V78h2v27h13v75h19v-24h20v164H442Z" fill="#110f2c"/>
+<g stroke="#a66fe6" opacity=".29" fill="none"><path d="M440 211H960M440 219H960M440 231H960M440 250H960M440 278H960M440 317H960"/><path d="M334.0 211L-480 332"/><path d="M355.8 211L-396 332"/><path d="M377.7 211L-312 332"/><path d="M399.5 211L-228 332"/><path d="M421.4 211L-144 332"/><path d="M443.2 211L-60 332"/><path d="M465.0 211L24 332"/><path d="M486.9 211L108 332"/><path d="M508.7 211L192 332"/><path d="M530.6 211L276 332"/><path d="M552.4 211L360 332"/><path d="M574.2 211L444 332"/><path d="M596.1 211L528 332"/><path d="M617.9 211L612 332"/><path d="M639.8 211L696 332"/><path d="M661.6 211L780 332"/><path d="M683.4 211L864 332"/><path d="M705.3 211L948 332"/><path d="M727.1 211L1032 332"/><path d="M749.0 211L1116 332"/><path d="M770.8 211L1200 332"/><path d="M792.6 211L1284 332"/><path d="M814.5 211L1368 332"/><path d="M836.3 211L1452 332"/><path d="M858.2 211L1536 332"/><path d="M880.0 211L1620 332"/><path d="M901.8 211L1704 332"/></g>
+<path fill="#0b1328" d="M0 0H500L420 320H0Z"/>
+<g font-family="Arial,sans-serif">
+<text x="42" y="52" font-weight="bold" font-size="17" letter-spacing="3" fill="#76f7ed">GTA VI  /  PC  •  1.0.2.1</text>
+<text x="38" y="122" font-weight="900" font-size="68" letter-spacing="-3" fill="white">DualSense</text>
+<text x="42" y="165" font-size="33" font-weight="bold" fill="url(#light)">for VODKA</text>
+<text x="42" y="199" font-size="19" fill="#c9d7ef">Keep the feel. Choose your audio.</text>
+<g fill="url(#light)"><rect x="43" y="234" width="3" height="4" rx="1.5"/><rect x="49" y="231" width="3" height="10" rx="1.5"/><rect x="55" y="230" width="3" height="12" rx="1.5"/><rect x="61" y="229" width="3" height="14" rx="1.5"/><rect x="67" y="229" width="3" height="14" rx="1.5"/><rect x="73" y="231" width="3" height="10" rx="1.5"/><rect x="79" y="234" width="3" height="4" rx="1.5"/><rect x="85" y="231" width="3" height="10" rx="1.5"/><rect x="91" y="228" width="3" height="16" rx="1.5"/><rect x="97" y="226" width="3" height="20" rx="1.5"/><rect x="103" y="226" width="3" height="20" rx="1.5"/><rect x="109" y="229" width="3" height="14" rx="1.5"/><rect x="115" y="233" width="3" height="6" rx="1.5"/><rect x="121" y="226" width="3" height="20" rx="1.5"/><rect x="127" y="219" width="3" height="34" rx="1.5"/><rect x="133" y="216" width="3" height="40" rx="1.5"/><rect x="139" y="217" width="3" height="38" rx="1.5"/><rect x="145" y="225" width="3" height="22" rx="1.5"/><rect x="151" y="231" width="3" height="10" rx="1.5"/><rect x="157" y="219" width="3" height="34" rx="1.5"/><rect x="163" y="211" width="3" height="50" rx="1.5"/><rect x="169" y="210" width="3" height="52" rx="1.5"/><rect x="175" y="215" width="3" height="42" rx="1.5"/><rect x="181" y="226" width="3" height="20" rx="1.5"/><rect x="187" y="231" width="3" height="10" rx="1.5"/><rect x="193" y="222" width="3" height="28" rx="1.5"/><rect x="199" y="219" width="3" height="34" rx="1.5"/><rect x="205" y="220" width="3" height="32" rx="1.5"/><rect x="211" y="225" width="3" height="22" rx="1.5"/><rect x="217" y="230" width="3" height="12" rx="1.5"/><rect x="223" y="232" width="3" height="8" rx="1.5"/><rect x="229" y="228" width="3" height="16" rx="1.5"/><rect x="235" y="227" width="3" height="18" rx="1.5"/><rect x="241" y="227" width="3" height="18" rx="1.5"/><rect x="247" y="228" width="3" height="16" rx="1.5"/><rect x="253" y="232" width="3" height="8" rx="1.5"/><rect x="259" y="232" width="3" height="8" rx="1.5"/><rect x="265" y="227" width="3" height="18" rx="1.5"/><rect x="271" y="223" width="3" height="26" rx="1.5"/><rect x="277" y="222" width="3" height="28" rx="1.5"/><rect x="283" y="224" width="3" height="24" rx="1.5"/><rect x="289" y="230" width="3" height="12" rx="1.5"/><rect x="295" y="229" width="3" height="14" rx="1.5"/><rect x="301" y="221" width="3" height="30" rx="1.5"/><rect x="307" y="217" width="3" height="38" rx="1.5"/><rect x="313" y="217" width="3" height="38" rx="1.5"/><rect x="319" y="222" width="3" height="28" rx="1.5"/><rect x="325" y="231" width="3" height="10" rx="1.5"/><rect x="331" y="230" width="3" height="12" rx="1.5"/><rect x="337" y="224" width="3" height="24" rx="1.5"/><rect x="343" y="223" width="3" height="26" rx="1.5"/><rect x="349" y="225" width="3" height="22" rx="1.5"/><rect x="355" y="228" width="3" height="16" rx="1.5"/><rect x="361" y="233" width="3" height="6" rx="1.5"/><rect x="367" y="232" width="3" height="8" rx="1.5"/><rect x="373" y="229" width="3" height="14" rx="1.5"/><rect x="379" y="228" width="3" height="16" rx="1.5"/><rect x="385" y="228" width="3" height="16" rx="1.5"/><rect x="391" y="230" width="3" height="12" rx="1.5"/><rect x="397" y="233" width="3" height="6" rx="1.5"/><rect x="403" y="230" width="3" height="12" rx="1.5"/><rect x="409" y="225" width="3" height="22" rx="1.5"/><rect x="415" y="222" width="3" height="28" rx="1.5"/><rect x="421" y="222" width="3" height="28" rx="1.5"/><rect x="427" y="227" width="3" height="18" rx="1.5"/><rect x="433" y="233" width="3" height="6" rx="1.5"/><rect x="439" y="230" width="3" height="12" rx="1.5"/><rect x="445" y="228" width="3" height="16" rx="1.5"/><rect x="451" y="227" width="3" height="18" rx="1.5"/><rect x="457" y="229" width="3" height="14" rx="1.5"/><rect x="463" y="231" width="3" height="10" rx="1.5"/><rect x="469" y="234" width="3" height="4" rx="1.5"/><rect x="475" y="232" width="3" height="8" rx="1.5"/></g>
+<path id="wave" d="M44 236H478" stroke="#fff" opacity=".75" stroke-dasharray="40 410" stroke-width="2"/>
+<text x="42" y="289" font-size="15" font-weight="bold" letter-spacing="2" fill="#c8d2f3">USB   /   BLUETOOTH   /   WINDOWS</text>
+</g>
+<g transform="translate(201 0) scale(1.035)"><g font-family="Arial,sans-serif" text-anchor="middle" font-weight="bold" font-size="18">
+<g fill="#14253b" stroke-width="2">
+<rect id="left" x="323" y="28" width="85" height="48" rx="17" stroke="#42efe6"/>
+<rect id="right" x="552" y="28" width="85" height="48" rx="17" stroke="#c5a4ff"/>
+</g>
+<g fill="#fbfcff"><text x="365" y="54">L2</text><text x="595" y="54">R2</text></g>
+<path d="M324 76Q348 53 398 65Q480 72 562 65Q612 53 636 76C665 105 706 265 666 284C622 305 589 211 566 202Q480 226 394 202C371 211 338 305 294 284C254 265 295 105 324 76Z" fill="#dde7fa" stroke="#fff" stroke-width="3"/>
+<path fill="#142039" d="M375 66Q480 75 585 66L556 137Q569 160 600 185L654 280Q634 275 593 218L563 201Q480 226 397 201L367 218Q326 275 306 280L360 185Q391 160 404 137Z"/>
+<path d="M389 76L405 133Q480 145 555 133L571 76" stroke="url(#light)" stroke-width="5" fill="#243352"/>
+<rect x="456" y="155" width="48" height="19" fill="url(#holes)"/>
+<path stroke="#f7fbff" stroke-width="4" stroke-dasharray="6 6" d="M453 147h55"/>
+<g fill="#142039" stroke="#657693" stroke-width="3"><circle cx="409" cy="180" r="27"/><circle cx="551" cy="180" r="27"/></g>
+<g fill="#273753"><circle cx="409" cy="180" r="19"/><circle cx="551" cy="180" r="19"/><path d="M343 96h15v17h17v15h-17v17h-15v-17h-17v-15h17Z"/>
+<circle cx="610" cy="100" r="10"/><circle cx="610" cy="142" r="10"/><circle cx="589" cy="121" r="10"/><circle cx="631" cy="121" r="10"/></g>
+</g></g></g></svg>

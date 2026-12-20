@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 72">
-<rect x="1" y="1" width="308" height="70" rx="14" fill="#101b30" stroke="#77f5df" stroke-width="2"/>
-<g font-family="Arial,sans-serif" font-weight="bold"><text x="18" y="44" font-size="22" fill="#77f5df">01</text><text x="63" y="44" font-size="23" fill="white">Quick start</text></g>
-<path d="M261 36h27m-11-11 11 11-11 11" stroke="#77f5df" stroke-width="3" fill="none"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 74">
+<rect width="232" height="74" rx="14" fill="#101b30"/>
+<path d="M17 16v42" stroke="#77f5df" stroke-width="4" stroke-linecap="round"/>
+<g font-family="Arial,sans-serif" font-weight="bold"><text x="30" y="45" font-size="20" fill="#77f5df">01</text><text x="66" y="45" font-size="24" fill="white">Connect</text></g>
+<path d="M194 37h20m-9-9 9 9-9 9" stroke="#77f5df" stroke-width="3" fill="none"/></svg>
