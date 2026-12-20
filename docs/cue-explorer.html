@@ -6,7 +6,7 @@
 #route{color:#ffd0e3;font-size:15px}#keys{white-space:pre-wrap}
 h1{letter-spacing:-.04em}#save{text-align:center;width:100%}
 </style><main><small>DUALSENSE / OFFLINE PREVIEW</small><h1>Where should calls play?</h1>
-<p>Keep haptics on either output. Select a route, then pick an event to preview the trigger response.</p>
+<p>Both routes keep haptics and native triggers. Extra trigger pulses start off.</p>
 <div class="routes" role="group" aria-label="Audio output">
 <button id="pc" aria-pressed="false">PC / headphones</button>
 <button id="pad" aria-pressed="true">Controller speaker</button>
@@ -47,16 +47,18 @@ h1{letter-spacing:-.04em}#save{text-align:center;width:100%}
 <g text-anchor="end"><text x="924" y="98">Vehicle · magazine</text><text x="924" y="187">Ammo · wanted stars</text><text x="924" y="266" id="speakerDetail">Calls · police radio</text></g></g>
 </g></svg>
 
+<h2>Trigger feedback</h2>
+<p>VODKA can add a throttle notch around 70% of R2 travel in supported cars. Leave the box unchecked to keep the layer’s trigger effects without adding pulses.</p>
+<label><input type="checkbox" id="enable"> Add custom event pulses with ViceHook</label>
 <section><nav aria-label="Gameplay events"></nav><article><div aria-live="polite"><small id="side"></small><h2 id="name"></h2><p id="desc"></p><pre id="keys"></pre></div>
 <label>PC layer <select id="layer"><option value="auto">Auto</option><option value="vodka">VODKA</option><option value="larp">larp</option><option value="darner">Darner</option><option value="manual">Manual (keep native settings)</option></select></label>
-<label><input type="checkbox" id="enable" checked> Include scene cues in the preset</label>
 <details><summary>Rumble and lighting</summary>
 <label><input type="checkbox" id="rumble_synth"> Blend motor tones gradually</label>
 <label><input type="checkbox" id="ps5_lightbar" checked> Use the game’s own light bar colours</label>
 <label><input type="checkbox" id="light_refresh"> Refresh colours every three seconds while streaming</label>
 </details>
 <button id="save">Download INI preset ↓</button></article></section>
-<footer>This offline preview never accesses your controller. Rename the downloaded file to dualsense-ps5.ini if needed. Presets start with the repository defaults. Selecting stamina replaces the health reading. Keep a backup of your settings. Cues require ViceHook, one detected controller and the layer report hook. Native effects take priority. The preview shows isolated events and skips the three-second cooldown.</footer></main>
+<footer>This offline preview never accesses your controller. Rename the downloaded file to dualsense-ps5.ini if needed. Presets start with the repository defaults. With pulses enabled, selecting stamina replaces the health reading. Keep a backup of your settings. Cues require ViceHook, one detected controller and the layer report hook. Native effects take priority. The preview shows isolated events and skips the three-second cooldown.</footer></main>
 <script>
 const events = [["Enter a vehicle", "R2", 150, "lightbar_fuel=1", "The character changes from on foot to seated in a vehicle."], ["Low fuel", "L2", 110, "lightbar_fuel=1", "Fuel crosses from above 15% to 15% or less while seated."], ["Growing suspicion", "L2", 90, "lightbar_stealth=1", "Suspicion crosses 50% on the way up."], ["Detected", "L2", 140, "lightbar_stealth=1", "Detection changes from inactive to active."], ["Magazine drops", "R2", 90, "player_lights=ammo", "The magazine indicator loses a quarter-level. Switching weapons can also cause this."], ["Wanted level rises", "Both", 110, "lightbar_wanted=police", "The wanted level increases. Any enabled wanted display or player LED mode supplies this reading."], ["Health drops", "Both", 130, "lightbar_base=health", "Health drops by at least five percentage points in one sample and stays above zero."], ["Low stamina", "L2", 90, "lightbar_base=stamina", "Stamina crosses from above 20% to 20% or less."]];
 const defaults = "; DualSense PS5 settings. 1 is on, 0 is off. Read when the game starts.\n; haptics: the game's haptic sounds on the pad's actuators, over USB or Bluetooth.\n; haptics_gain_db: our strength on them, -24 to 24 dB. Empty: 0 dB with ps5_feel (the game's own PS5 strength), else 8.\n; ps5_feel: the PS5's haptic strength and band limit, its engine haptics, its rumble levels for shakes and impacts,\n;           and the player 1 light.\n; speed_limiter: the PS5's Adaptive Speed Limiter (eases off the gas at the road's speed limit while you hold it lightly).\n; speaker: phone, calls and the police radio on the pad's speaker, as on the PS5.\n; speaker_volume: their volume on it, 0 to 100 percent of the game's level. Lower it if they sound loud or harsh.\n; lightbar: 1 = the light bar and player lights show the game (the game's own PS5 colours always come first).\n;           The game's state needs ViceHook; without it only the game's own colours show.\n; lightbar_base: health, stamina, or game (only the game's own colours).\n; lightbar_wanted: police (blue and red), stars (a colour per star) or off.\n; lightbar_police: red (blue and red) or blue_off (blue and off).\n; lightbar_stealth: 1 = yellow as someone grows suspicious, flashes and turns red when you are spotted.\n; lightbar_fuel: 1 = in a car, green to red with the tank, flashes when it runs low.\n; player_lights: ammo (how full the magazine is, wanted stars over it), wanted (stars), or off (player 1 only).\n; log_haptics: for a bug report, a line in dualsense-ps5.log for each haptic sound and each controller report of the layer.\n[dualsense-ps5]\n; Optional short low-strength cues. Requires lightbar=1 and ViceHook.\nscene_triggers=0\n; layer: auto detects darner.exe, otherwise uses the VODKA/larp mixer setting.\n; Choose darner, vodka or larp for renamed hosts, or manual to leave native settings alone.\nlayer=auto\nhaptics=1\nhaptics_gain_db=\nps5_feel=1\n; 1 blends motor tones into haptics with gradual attack and release.\nrumble_synth=0\n; 0 skips the game's RGB effects and dark bar. Set lightbar=0 too for layer RGB.\nps5_lightbar=1\n; 1 resends colours every 3 seconds for one streaming pad with lightbar enabled.\nlight_refresh=0\nspeed_limiter=0\nspeaker=1\nspeaker_volume=100\nlog_haptics=0\nlightbar=1\nlightbar_base=health\nlightbar_wanted=police\nlightbar_police=red\nlightbar_stealth=1\nlightbar_fuel=1\nplayer_lights=ammo\n";
@@ -78,13 +80,14 @@ el('pad').onclick=()=>audio(true);
 function select(i){
  index=i;
  const [name,side,ms,key,desc]=events[i];
+ const custom=el('enable').checked;
  document.querySelectorAll('nav button').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
- el('left').classList.toggle('active',el('enable').checked && side!=='R2');
- el('right').classList.toggle('active',el('enable').checked && side!=='L2');
+ el('left').classList.toggle('active',custom && side!=='R2');
+ el('right').classList.toggle('active',custom && side!=='L2');
  el('name').textContent=name;
- el('side').textContent=!el('enable').checked?'ADDED CUES OFF':(side==='Both'?'L2 + R2':side)+'  /  '+ms+' ms  /  1 of 8';
- el('desc').textContent=desc;
- el('keys').textContent='layer='+el('layer').value+'\nspeaker='+Number(speaker)+'\nhaptics=1\nscene_triggers='+Number(el('enable').checked)+'\nlightbar=1\n'+key+options.map(id=>'\n'+id+'='+Number(el(id).checked)).join('');
+ el('side').textContent=!custom?'NATIVE TRIGGERS ONLY':(side==='Both'?'L2 + R2':side)+'  /  '+ms+' ms  /  1 of 8';
+ el('desc').textContent=custom?desc:'Preview only. This event adds no trigger pulse to your preset.';
+ el('keys').textContent='layer='+el('layer').value+'\nspeaker='+Number(speaker)+'\nhaptics=1\nscene_triggers='+Number(custom)+'\nlightbar=1'+(custom?'\n'+key:'')+options.map(id=>'\n'+id+'='+Number(el(id).checked)).join('');
 }
 events.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);document.querySelector('nav').append(b)});
 for(const id of ['layer','enable',...options]) el(id).onchange=()=>select(index);
