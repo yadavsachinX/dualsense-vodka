@@ -17,7 +17,10 @@ use std::sync::atomic::{AtomicBool, AtomicU32, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
 use crate::band::Band;
-use crate::reports::{HAPTICS_SAMPLES, haptics_report, speaker_report};
+use crate::synth::{Fused, Tones, bluetooth_samples, BT_BLOCK};
+
+pub static RUMBLE_SYNTH: AtomicBool = AtomicBool::new(false);
+use crate::reports::{ haptics_report, speaker_report};
 use crate::{hook, pad, speaker};
 
 /// The mixer's per-group output step and its first 17 bytes (`push rsi; push rdi; push rbx; sub rsp, 0xa0;
@@ -183,25 +186,7 @@ fn interleave(frames: &[[f32; 2]], gain: f32, channels: usize, out: &mut [f32]) 
     }
 }
 
-/// Mixer frames per frame sent over Bluetooth (48 kHz to 3 kHz), and per report.
-const BT_STEP: usize = 16;
-const BT_BLOCK: usize = BT_STEP * HAPTICS_SAMPLES / 2;
 const SPEAKER_FRAMES: usize = 480;
-
-/// One Bluetooth report's samples: the frames times `gain`, low-passed, every 16th as signed bytes.
-fn bluetooth_samples(band: &mut Band, frames: &[[f32; 2]; BT_BLOCK], gain: f32) -> [i8; HAPTICS_SAMPLES] {
-    let mut out = [0i8; HAPTICS_SAMPLES];
-    for (chunk, pair) in frames.chunks_exact(BT_STEP).zip(out.chunks_exact_mut(2)) {
-        let mut last = [0.0; 2];
-        for frame in chunk {
-            last = band.push([frame[0] * gain, frame[1] * gain]);
-        }
-        for (sample, value) in pair.iter_mut().zip(last) {
-            *sample = (value * 127.0).round() as i8;
-        }
-    }
-    out
-}
 
 /// The speaker's samples of one report (48 kHz mono) as the stereo Opus frame the pad plays in that time: 512
 /// samples squeezed into 480 frames (DS5Dongle does the same).
@@ -432,6 +417,7 @@ mod player {
         STREAMING.store(2, Ordering::Release);
         pad::to_haptics(true);
         let mut hum = Hum { t: 0 };
+        let mut tones = RUMBLE_SYNTH.load(Ordering::Relaxed).then(Tones::new);
         let _routed = Routed::new();
         let mut next = Instant::now();
         let (mut counter, mut quiet, mut failed, mut ticks) = (0u8, u32::MAX, 0u32, 0u32);
@@ -462,8 +448,13 @@ mod player {
             frames[got..].fill([0.0; 2]);
             let felt = frames.iter().any(|f| f[0] != 0.0 || f[1] != 0.0);
             let gain = f32::from_bits(GAIN.load(Ordering::Relaxed));
-            hum.add(&mut frames, 1.0 / gain);
-            let samples = bluetooth_samples(&mut band, &frames, gain);
+            let samples = match tones.as_mut() {
+                Some(tones) => bluetooth_samples(&mut band, &frames, gain, Some((tones, crate::layer::motors()))),
+                None => {
+                    hum.add(&mut frames, 1.0 / gain);
+                    bluetooth_samples(&mut band, &frames, gain, None)
+                }
+            };
             voiced = speaker::routed() && speaker::queued() >= if voiced { 1 } else { BT_BLOCK * 3 / 2 };
             let heard = if voiced { speaker::drain_into(&mut spoken) } else { 0 };
             spoken[heard..].fill(0.0);
@@ -565,6 +556,7 @@ mod player {
             let mut last_felt = None::<Instant>;
             let mut voiced = false;
             let mut hum = Hum { t: 0 };
+            let mut fused = RUMBLE_SYNTH.load(Ordering::Relaxed).then(Fused::new);
             // Mixer frames since speech last came in, while too little of it waits to start.
             let mut stale = 0u32;
             let mut band = Band::new();
@@ -608,7 +600,8 @@ mod player {
                 // Sounding while anything was felt in the last quarter second.
                 sounding(last_felt.is_some_and(|t| t.elapsed() < Duration::from_millis(250)));
                 let (heavy, light) = crate::layer::motors();
-                let humming = heavy != 0.0 || light != 0.0;
+                // The synthesised rumble dies away after the motors stop.
+                let humming = fused.as_ref().map_or(heavy != 0.0 || light != 0.0, |voice| voice.active(heavy, light));
                 let got = felt.max(heard).max(if humming { want } else { 0 });
                 if got == 0 {
                     // Let the endpoint run dry (it plays silence) rather than add latency.
@@ -617,7 +610,17 @@ mod player {
                 let data = render.GetBuffer(got as u32)?;
                 let mut gain = f32::from_bits(GAIN.load(Ordering::Relaxed));
                 frames[felt..got].fill([0.0; 2]);
-                hum.add(&mut frames[..got], 1.0 / gain);
+                match fused.as_mut() {
+                    Some(voice) => {
+                        for frame in &mut frames[..got] {
+                            *frame = voice.frame(*frame, gain, heavy, light);
+                        }
+                        gain = 1.0;
+                    }
+                    None => {
+                        hum.add(&mut frames[..got], 1.0 / gain);
+                    }
+                }
                 if BAND.load(Ordering::Relaxed) {
                     for frame in &mut frames[..got] {
                         *frame = band.push([frame[0] * gain, frame[1] * gain]);
@@ -670,16 +673,5 @@ mod tests {
         let f = speaker_frame(&samples);
         assert_eq!((f[0], f[1]), (0.0, 0.0));
         assert_eq!(f[2 * SPEAKER_FRAMES - 1], (BT_BLOCK - 1) as f32);
-    }
-
-    #[test]
-    fn bluetooth_samples_are_signed_bytes() {
-        let frames = [[1.0f32, -1.0]; BT_BLOCK];
-        let mut band = Band::new();
-        let mut last = [0i8; HAPTICS_SAMPLES];
-        for _ in 0..40 {
-            last = bluetooth_samples(&mut band, &frames, 1.0);
-        }
-        assert!(last[62] > 120 && last[63] < -120, "{last:?}");
     }
 }

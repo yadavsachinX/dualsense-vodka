@@ -209,8 +209,20 @@ unsafe extern "system" fn device_event(
 }
 
 /// Looks for pads now, then each time a HID device comes or goes, for good.
-pub fn watch(player_one: bool) {
-    crate::lights::set_feel(player_one);
+pub fn watch(player_one: bool, dark: bool, refresh: bool) {
+    crate::lights::set_feel(player_one, dark);
+    if refresh {
+        std::thread::spawn(|| loop {
+            std::thread::sleep(Duration::from_secs(3));
+            // An idle state report can interrupt native rumble. Only refresh
+            // a single pad while its own transport is streaming haptics.
+            if let Some(pad) = single()
+                && crate::lights::refresh_allowed(crate::haptics::streaming_on(pad.bluetooth), crate::lights::current())
+            {
+                pad.send_state(Audio::Untouched);
+            }
+        });
+    }
     // SAFETY: a filter of ours for the HID interface class; the callback lives as long as the process, and so does
     // the registration (never undone).
     unsafe {

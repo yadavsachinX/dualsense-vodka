@@ -5,6 +5,9 @@ pub struct Config {
     /// The game's haptic sounds on the pad's actuators (USB audio, or Bluetooth reports).
     pub haptics: bool,
     pub scene_triggers: bool,
+    pub rumble_synth: bool,
+    pub ps5_lightbar: bool,
+    pub light_refresh: bool,
     /// Our gain on them in dB, -24 to 24; `None`: 8 dB, or 0 dB when `ps5_feel` puts the game's own +20 dB in.
     pub haptics_gain_db: Option<f32>,
     /// The PS5's haptic gain and band limit, engine haptics, motor levels, player 1 light.
@@ -23,11 +26,15 @@ pub struct Config {
 
 impl Default for Config {
     fn default() -> Config {
-        Config { scene_triggers: false, haptics: true, haptics_gain_db: None, ps5_feel: true, speed_limiter: false, speaker: true, speaker_volume: 100, log_haptics: false, lights: Default::default() }
+        Config { rumble_synth: false, ps5_lightbar: true, light_refresh: false, scene_triggers: false, haptics: true, haptics_gain_db: None, ps5_feel: true, speed_limiter: false, speaker: true, speaker_volume: 100, log_haptics: false, lights: Default::default() }
     }
 }
 
 impl Config {
+    pub fn controls_bar(&self) -> bool {
+        self.ps5_lightbar || self.lights.on
+    }
+
     pub fn parse(text: &str) -> Config {
         let mut c = Config::default();
         for line in text.lines() {
@@ -39,6 +46,9 @@ impl Config {
             let value = value.trim();
             let on = value == "1" || value.eq_ignore_ascii_case("true") || value.eq_ignore_ascii_case("on");
             match key.trim() {
+                "rumble_synth" => c.rumble_synth = on,
+                "ps5_lightbar" => c.ps5_lightbar = on,
+                "light_refresh" => c.light_refresh = on,
                 "scene_triggers" => c.scene_triggers = on,
                 "haptics" => c.haptics = on,
                 "haptics_gain_db" => {
@@ -93,11 +103,23 @@ mod tests {
     use super::*;
 
     #[test]
+    fn old_configs_keep_the_same_output_modes() {
+        let defaults = Config::parse("speaker=0\nscene_triggers=1");
+        assert!(defaults.haptics && defaults.scene_triggers && defaults.controls_bar());
+        assert!(!defaults.speaker && !defaults.rumble_synth && !defaults.light_refresh);
+        assert!(defaults.ps5_lightbar);
+        let new = Config::parse("rumble_synth=1\nlight_refresh=1\nps5_lightbar=0");
+        assert!(new.controls_bar() && new.light_refresh && new.rumble_synth && !new.ps5_lightbar);
+        assert!(!Config::parse("lightbar=0\nps5_lightbar=0").controls_bar());
+        assert!(Config::parse("lightbar=0").controls_bar());
+    }
+
+    #[test]
     fn keys() {
         let c = Config::parse("[dualsense-ps5]\nhaptics=0\n; speaker=0\nspeed_limiter=1\nhaptics_gain_db=40\n");
         assert_eq!(
             c,
-            Config { scene_triggers: false, haptics: false, haptics_gain_db: Some(24.0), ps5_feel: true, speed_limiter: true, speaker: true, speaker_volume: 100, log_haptics: false, lights: Default::default() }
+            Config { rumble_synth: false, ps5_lightbar: true, light_refresh: false, scene_triggers: false, haptics: false, haptics_gain_db: Some(24.0), ps5_feel: true, speed_limiter: true, speaker: true, speaker_volume: 100, log_haptics: false, lights: Default::default() }
         );
         let l = Config::parse("lightbar_base=stamina\nplayer_lights=wanted\nlightbar_fuel=0\n").lights;
         assert_eq!((l.base, l.leds, l.fuel), (crate::indicator::Base::Stamina, crate::indicator::Leds::Wanted, false));
