@@ -1,16 +1,16 @@
 <div align="center">
 
-<a href="#quick-start"><img src="docs/cover.svg" width="100%" alt="DualSense for VODKA — choose where you hear calls and radio"></a>
+<a href="#quick-start"><img src="docs/cover.svg" width="100%" alt="DualSense for PC layers — choose where you hear calls and radio"></a>
 
 <a href="#quick-start"><img src="docs/setup.svg" width="24%" alt="Quick start"></a> <a href="#audio-output"><img src="docs/audio.svg" width="24%" alt="PC audio"></a> <a href="#trigger-map"><img src="docs/map.svg" width="24%" alt="Triggers"></a> <a href="#troubleshooting"><img src="docs/fix.svg" width="24%" alt="Troubleshooting"></a>
 
-### [⬇ Download for Windows x64 · 939 KiB](https://github.com/yadavsachinX/dualsense-vodka/raw/641f30f8b1cbf0120295ef857726dc24138f551d/downloads/DualSense-Win64.zip)
+### [⬇ Download for Windows x64 · 941 KiB](https://github.com/yadavsachinX/dualsense-vodka/raw/da5732dd2f3dbb5e6e0b99f9c6e0a2bbf3cdd3ac/downloads/DualSense-Win64.zip)
 
 **[Open the preset builder](docs/cue-explorer.html)** · [Controller map](#controller-map) · [Light bar](#lights) · [Build and test](#build-and-test)
 
 </div>
 
-# DualSense for VODKA
+# DualSense for PC layers
 
 Feel the engine through the grips, see wanted stars on the player LEDs and choose where calls and police radio play. This [DualSense PS5 fork](https://github.com/StuartVoid/dualsense-ps5-compatibility) targets **GTA VI Xbox Series build 1.0.2.1** on Windows 10 and 11.
 
@@ -18,10 +18,34 @@ Feel the engine through the grips, see wanted stars on the player LEDs and choos
 
 **Windows 10 or 11 · DualSense or DualSense Edge · USB or Bluetooth**
 
-Requires a compatible PC layer that loads DLLs from `mods` before startup, such as VODKA, larp, VIctory or darner.
+### Pick your layer
 
-1. Close the game. [Download the Windows ZIP](https://github.com/yadavsachinX/dualsense-vodka/raw/641f30f8b1cbf0120295ef857726dc24138f551d/downloads/DualSense-Win64.zip) and select **Extract All**.
-2. Open the extracted `mods` folder. Copy **dualsense-ps5.dll** and **dualsense-ps5.ini** into your layer’s existing `mods` folder. If it has none, copy the whole `mods` folder beside the layer executable.
+| Windows layer | Where to put the DLL and INI | Preset builder |
+| --- | --- | --- |
+| [VODKA](https://github.com/skuza-oss/vodka) | **Mods → Folders → Open folder** beside `vodka.exe` | Auto or VODKA |
+| [larp](https://github.com/larp-more-better/larp-more-better) | `mods` beside the executable or `%LOCALAPPDATA%\larp\mods` | Auto or larp |
+| [Darner](https://github.com/darner-desktop/darner) | `%LOCALAPPDATA%\darner\mods` | Auto for `darner.exe`, Darner if renamed |
+| Other Windows loaders, including compatible VIctory builds | Use the loader’s early DLL folder only if it supports this game build | Manual |
+
+Install in **one folder only**. The first three entries follow their loaders’ source or setup guides. In-game behavior remains unverified. Other loaders are experimental and must load the DLL before game startup. This ZIP targets Windows x64.
+
+<details>
+<summary><strong>What does the layer selector change?</strong></summary>
+
+With `haptics=1`, the mod asks the host to silence its own haptics mixer so the same vibration plays once. The setting applies to this process only.
+
+- `layer=auto` detects `darner.exe` and sets `DARNER_DS_HAPTICS=0`. All other names keep the previous `LARP_DS_HAPTICS=0` behavior. Older INIs use Auto.
+- `layer=darner`, `layer=vodka` or `layer=larp` picks the mixer explicitly.
+- `layer=manual` or `haptics=0` leaves both host settings untouched. In Manual, turn off duplicate haptics in the loader if needed. Keep controller input enabled.
+
+Check the log for the mixer setting. Hearing calls on the PC is a separate choice controlled by `speaker=0`.
+
+</details>
+
+### Install
+
+1. Close the game. [Download the Windows ZIP](https://github.com/yadavsachinX/dualsense-vodka/raw/da5732dd2f3dbb5e6e0b99f9c6e0a2bbf3cdd3ac/downloads/DualSense-Win64.zip) and select **Extract All**.
+2. Open the extracted `mods` folder. Copy **dualsense-ps5.dll** and **dualsense-ps5.ini** into the folder listed [for your layer](#pick-your-layer).
 3. Connect your controller and launch the game. Look for `mods/dualsense-ps5.log` to confirm the mod loaded.
 
 > [!IMPORTANT]
@@ -34,7 +58,7 @@ The ZIP keeps calls on your **PC or headphones**, with haptics on. No Rust insta
 
 - **USB** · Use a data cable and keep the controller audio endpoint enabled for haptics.
 - **Bluetooth** · Pair in Windows and unplug USB. Check the log for `haptics: playing over Bluetooth`.
-- **Duplicate vibrations** · With `haptics=1`, the mod disables duplicate VODKA and larp haptics via `LARP_DS_HAPTICS=0`. Disable duplicate output manually on other layers if needed.
+- **Duplicate vibrations** · Check your [layer setting](#pick-your-layer) and make sure only one copy of the mod is installed.
 - **Rollback** · Close the game and restore your backup. To uninstall, remove the mod DLL.
 
 </details>
@@ -42,7 +66,7 @@ The ZIP keeps calls on your **PC or headphones**, with haptics on. No Rust insta
 <details>
 <summary><strong>Verify the download or inspect the source</strong></summary>
 
-This experimental unsigned DLL was cross-compiled with Rust 1.88 and MinGW-w64. [Source snapshot](https://github.com/yadavsachinX/dualsense-vodka/tree/aa71f94f675eafe99938441d3c9a873351a94b9f) · [Archive](downloads/DualSense-Win64.zip) · [Packaging script](tools/package.py)
+This experimental unsigned DLL was cross-compiled with Rust 1.88 and MinGW-w64. [Source snapshot](https://github.com/yadavsachinX/dualsense-vodka/tree/6faa3a5cbe559c41c19a3421b2f8b407ad49c884) · [Archive](downloads/DualSense-Win64.zip) · [Packaging script](tools/package.py)
 
 Run this in PowerShell from the folder containing the downloaded ZIP.
 
@@ -50,7 +74,7 @@ Run this in PowerShell from the folder containing the downloaded ZIP.
 Get-FileHash .\DualSense-Win64.zip -Algorithm SHA256
 ```
 
-Expected SHA-256 for this ZIP is `a9a82e5cb332d0064cdca9854406a7c73b81437b761f86683fbad79b1caabf16`.
+Expected SHA-256 for this ZIP is `d8cf4f06543df38613ae6e61077b39a0349547b47cb09285ce27bab883a5a64d`.
 
 </details>
 
@@ -87,7 +111,7 @@ Setting `speaker_volume=0` can silence routed dialogue. Use `speaker=0` to keep 
 > **[Try all eight events](docs/cue-explorer.html)** · Choose **Download raw file** on GitHub and open the saved HTML locally. Switch between PC and controller audio, preview the trigger response and export an INI. The preview works offline without touching the controller.
 
 > [!NOTE]
-> Experimental build. The Windows x64 DLL compiled and 31 portable tests passed with simulated writes. In-game timing and physical controller behavior still need verification.
+> Experimental build. The Windows x64 DLL compiled and 33 portable tests passed with simulated writes. In-game timing and physical controller behavior still need verification.
 
 ## Trigger map
 
@@ -341,4 +365,4 @@ Verify that disabling cues restores the layer’s trigger behavior.
 - Bluetooth haptics report layout: Sdore's research in [SAxense](https://apps.sdore.me/SAxense). No code was copied.
 - libopus 1.5.2 (Xiph.Org, BSD-3-Clause, `third-party/opus-1.5.2/COPYING`).
 
-[↑ Back to the controller](#dualsense-for-vodka) · [Audio output](#audio-output) · [Presets](#presets) · [Troubleshooting](#troubleshooting)
+[↑ Back to the controller](#dualsense-for-pc-layers) · [Audio output](#audio-output) · [Presets](#presets) · [Troubleshooting](#troubleshooting)
