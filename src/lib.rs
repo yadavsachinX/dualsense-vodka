@@ -6,6 +6,8 @@
 
 pub mod band;
 pub mod config;
+mod cues;
+mod trigger;
 pub mod engine;
 pub mod game;
 pub mod haptics;
@@ -17,6 +19,7 @@ pub mod lights;
 pub mod limiter;
 pub mod log;
 pub mod opus;
+mod output;
 pub mod pad;
 pub mod reports;
 pub mod rumble;
@@ -119,7 +122,13 @@ fn start(module: HMODULE, dir: PathBuf, ini: bool, config: config::Config) {
     log!("dualsense-ps5 {}: {config:?}{}", env!("CARGO_PKG_VERSION"), if ini { "" } else { " (no ini, defaults)" });
     if config.haptics || config.speaker || config.lights.on {
         match layer::install() {
-            Ok(()) => log!("layer's DualSense reports: seen; while haptics stream, their motors play in the haptics"),
+            Ok(()) => {
+                log!("layer's DualSense reports: seen; while haptics stream, their motors play in the haptics");
+                if config.scene_triggers && config.lights.on {
+                    trigger::start();
+                    log!("trigger cues enabled for indicator events");
+                }
+            }
             Err(e) => log!("layer's DualSense reports: not seen: {e}"),
         }
     }

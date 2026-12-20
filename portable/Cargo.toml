@@ -1,0 +1,9 @@
+[package]
+name = "portable"
+version = "0.0.1"
+edition = "2024"
+publish = false
+build = "../build.rs"
+
+[build-dependencies]
+cc = "1"
