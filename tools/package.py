@@ -18,11 +18,16 @@ ini = Path("docs/pc-audio.ini").read_text(encoding="utf-8")
 if ini != Path("dualsense-ps5.ini").read_text(encoding="utf-8").replace("\nspeaker=1\n", "\nspeaker=0\n"):
     raise SystemExit("Update docs/pc-audio.ini to match the current defaults first")
 
-guide = f"""DualSense for VODKA  |  Windows x64  |  Experimental
+guide = f"""DualSense for PC layers  |  Windows x64  |  Experimental
 Xbox Series build 1.0.2.1 on a compatible PC layer
 
 1. Close the game and extract this ZIP.
-2. Copy the two files inside mods into the layer's mods folder.
+2. Copy both files inside mods to ONE folder for your Windows layer.
+   VODKA - Mods > Folders > Open folder
+   larp - mods next to the executable or %LOCALAPPDATA%\\larp\\mods
+   Darner - %LOCALAPPDATA%\\darner\\mods (use layer=darner if renamed)
+   Other early DLL loaders - experimental. Set layer=manual and check for
+   duplicate haptics. Keep controller input enabled.
    Upgrading? Back up both existing files outside mods and replace only the DLL.
 3. Connect one controller over USB or Bluetooth and start the game.
    Check mods/dualsense-ps5.log for the detected controller and hooks.

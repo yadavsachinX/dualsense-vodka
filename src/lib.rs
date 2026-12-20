@@ -89,18 +89,19 @@ pub extern "system" fn DllMain(module: HMODULE, reason: u32, _: *mut core::ffi::
         DLL_PROCESS_ATTACH => {
             // SAFETY: our own module.
             unsafe { DisableThreadLibraryCalls(module) };
-            let dir = folder(module);
+            let dir = module_path(module).parent().map(PathBuf::from).unwrap_or_default();
             let ini = std::fs::read_to_string(dir.join("dualsense-ps5.ini"));
             let config = ini.as_deref().map(config::Config::parse).unwrap_or_default();
             LIGHTS.store(config.controls_bar(), Ordering::Relaxed);
-            if config.haptics {
-                // The layer maps the game after its mods load, and only then reads this: VODKA's own USB haptics
-                // stay off, so the haptics play once.
-                // SAFETY: two terminated names.
-                unsafe { SetEnvironmentVariableW(w("LARP_DS_HAPTICS").as_ptr(), w("0").as_ptr()) };
-            }
+            let host = module_path(std::ptr::null_mut());
+            let exe = host.file_name().and_then(|n| n.to_str()).unwrap_or_default();
+            let mixer = config.mixer_override(exe).map(|name| {
+                // SAFETY: both strings are terminated and live through the call.
+                let ok = unsafe { SetEnvironmentVariableW(w(name).as_ptr(), w("0").as_ptr()) };
+                (name, ok != 0)
+            });
             let m = module as usize;
-            std::thread::spawn(move || start(m as HMODULE, dir, ini.is_ok(), config));
+            std::thread::spawn(move || start(m as HMODULE, dir, ini.is_ok(), config, mixer));
         }
         DLL_PROCESS_DETACH => pad::release(),
         _ => {}
@@ -108,21 +109,26 @@ pub extern "system" fn DllMain(module: HMODULE, reason: u32, _: *mut core::ffi::
     1
 }
 
-/// The folder this DLL is in.
-fn folder(module: HMODULE) -> PathBuf {
+/// A null handle selects the host executable.
+fn module_path(module: HMODULE) -> PathBuf {
     let mut name = [0u16; 1024];
     // SAFETY: a buffer of ours, its length in characters.
     let n = unsafe { GetModuleFileNameW(module, name.as_mut_ptr(), name.len() as u32) } as usize;
-    PathBuf::from(String::from_utf16_lossy(&name[..n])).parent().map(PathBuf::from).unwrap_or_default()
+    PathBuf::from(String::from_utf16_lossy(&name[..n]))
 }
 
 fn w(s: &str) -> Vec<u16> {
     s.encode_utf16().chain([0]).collect()
 }
 
-fn start(module: HMODULE, dir: PathBuf, ini: bool, config: config::Config) {
+fn start(module: HMODULE, dir: PathBuf, ini: bool, config: config::Config, mixer: Option<(&'static str, bool)>) {
     log::open(&dir.join("dualsense-ps5.log"));
     log!("dualsense-ps5 {}: {config:?}{}", env!("CARGO_PKG_VERSION"), if ini { "" } else { " (no ini, defaults)" });
+    match mixer {
+        Some((name, true)) => log!("Set {name}=0 for this process"),
+        Some((name, false)) => log!("Could not set {name}=0. Check for duplicate haptics."),
+        None => log!("Native haptics settings unchanged"),
+    }
     let mut refresh = false;
     if config.haptics || config.speaker || config.lights.on {
         match layer::install() {
