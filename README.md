@@ -1,8 +1,10 @@
 <div align="center">
 
-<a href="#audio-output"><img src="docs/cover.svg" width="100%" alt="DualSense for VODKA — choose where you hear calls and radio"></a>
+<a href="#quick-start"><img src="docs/cover.svg" width="100%" alt="DualSense for VODKA — choose where you hear calls and radio"></a>
 
 <a href="#quick-start"><img src="docs/setup.svg" width="24%" alt="Quick start"></a> <a href="#audio-output"><img src="docs/audio.svg" width="24%" alt="PC audio"></a> <a href="#trigger-map"><img src="docs/map.svg" width="24%" alt="Triggers"></a> <a href="#troubleshooting"><img src="docs/fix.svg" width="24%" alt="Troubleshooting"></a>
+
+### [⬇ Download for Windows x64 · 936 KiB](https://github.com/yadavsachinX/dualsense-vodka/raw/b7924a1f6b14be45bae47d8a010da8997a36c5b7/downloads/DualSense-Win64.zip)
 
 **[Open the preset builder](docs/cue-explorer.html)** · [Controller map](#controller-map) · [Light bar](#lights) · [Build and test](#build-and-test)
 
@@ -11,6 +13,46 @@
 # DualSense for VODKA
 
 Feel the engine through the grips, see wanted stars on the player LEDs and choose where calls and police radio play. This [DualSense PS5 fork](https://github.com/StuartVoid/dualsense-ps5-compatibility) targets **GTA VI Xbox Series build 1.0.2.1** on Windows 10 and 11.
+
+## Quick start
+
+**Windows 10 or 11 · DualSense or DualSense Edge · USB or Bluetooth**
+
+Requires a compatible PC layer that loads DLLs from `mods` before startup, such as VODKA, larp, VIctory or darner.
+
+1. Close the game. [Download the Windows ZIP](https://github.com/yadavsachinX/dualsense-vodka/raw/b7924a1f6b14be45bae47d8a010da8997a36c5b7/downloads/DualSense-Win64.zip) and select **Extract All**.
+2. Open the extracted `mods` folder. Copy **dualsense-ps5.dll** and **dualsense-ps5.ini** into your layer’s existing `mods` folder. If it has none, copy the whole `mods` folder beside the layer executable.
+3. Connect your controller and launch the game. Look for `mods/dualsense-ps5.log` to confirm the mod loaded.
+
+> [!IMPORTANT]
+> **Upgrading?** Back up both files outside `mods` first. Replace only the DLL to keep your settings. Avoid nesting one `mods` folder inside another.
+
+The ZIP keeps calls on your **PC or headphones**, with haptics on. No Rust install needed. For controller audio, set `speaker=1`. For extra [trigger cues](#trigger-map), install [ViceHook](https://github.com/0x000NULL/vicehook) separately and set `scene_triggers=1` with `lightbar=1`. Restart after changes.
+
+<details>
+<summary><strong>Connection tips, rollback and uninstall</strong></summary>
+
+- **USB** · Use a data cable and keep the controller audio endpoint enabled for haptics.
+- **Bluetooth** · Pair in Windows and unplug USB. Check the log for `haptics: playing over Bluetooth`.
+- **Duplicate vibrations** · With `haptics=1`, the mod disables duplicate VODKA and larp haptics via `LARP_DS_HAPTICS=0`. Disable duplicate output manually on other layers if needed.
+- **Rollback** · Close the game and restore your backup. To uninstall, remove the mod DLL.
+
+</details>
+
+<details>
+<summary><strong>Verify the download or inspect the source</strong></summary>
+
+This experimental unsigned DLL was cross-compiled with Rust 1.88 and MinGW-w64. [Source snapshot](https://github.com/yadavsachinX/dualsense-vodka/tree/afaccdda5c8e33a9db05cf22cbc52afee907f8dc) · [Archive](downloads/DualSense-Win64.zip) · [Packaging script](tools/package.py)
+
+Run this in PowerShell from the folder containing the downloaded ZIP.
+
+```powershell
+Get-FileHash .\DualSense-Win64.zip -Algorithm SHA256
+```
+
+Expected SHA-256 for this ZIP is `9b8c7c144adc6d68138110bccfbd2d25a16c1435c09158a40547f3b603b87149`.
+
+</details>
 
 ## Audio output
 
@@ -46,47 +88,6 @@ Setting `speaker_volume=0` can silence routed dialogue. Use `speaker=0` to keep 
 
 > [!NOTE]
 > Experimental build. The Windows x64 DLL compiled and 22 portable tests passed with simulated writes. In-game timing and physical controller behavior still need verification.
-
-## Quick start
-
-Choose your setup. Expand a row for instructions.
-
-<details>
-<summary><strong>01 · First install with USB</strong></summary>
-
-- GTA VI, Xbox Series build 1.0.2.1 (PC), on a PC layer that loads DLLs from `mods` before startup.
-  Supported targets include VODKA, larp/LarpCity, VIctory and darner.
-- A DualSense (or DualSense Edge), over USB or Bluetooth, on Windows 10 or 11.
-- [ViceHook](https://github.com/0x000NULL/vicehook) for game-state indicators and optional trigger cues.
-  Basic haptics, speaker output and game-supplied colours work independently of ViceHook.
-
-1. [Build the DLL](#build-and-test) and connect the controller with a data-capable USB cable.
-2. Place `dualsense-ps5.dll` and [dualsense-ps5.ini](dualsense-ps5.ini) in the layer’s `mods` folder.
-3. Start the game and check `mods/dualsense-ps5.log` for the detected controller and installed hooks.
-
-USB uses the controller’s audio endpoint. Channel 2 carries speaker audio and channels 3 and 4 drive the actuators.
-
-</details>
-
-<details>
-<summary><strong>02 · First install with Bluetooth</strong></summary>
-
-Use Windows 10 or 11, a DualSense or DualSense Edge and a compatible layer for build 1.0.2.1. Pair the controller in Windows and unplug USB for this test.
-
-1. Put the [built DLL](#build-and-test) and [default INI](dualsense-ps5.ini) in `mods`.
-2. Launch the game and look for `haptics: playing over Bluetooth` in the log.
-3. Check short menu ticks, then listen for controller audio during rumble. Bluetooth sends Opus speaker audio alongside haptic samples.
-
-</details>
-
-<details>
-<summary><strong>03 · Upgrade, roll back or remove</strong></summary>
-
-Close the game and back up the DLL and INI outside `mods`. Replace the DLL and keep the old INI. Missing `scene_triggers` means off. Restore both backups to roll back or remove the DLL to uninstall.
-
-</details>
-
-With `haptics=1`, the mod disables duplicate VODKA and larp haptics via `LARP_DS_HAPTICS=0`. Disable duplicate output manually on other layers if needed.
 
 ## Trigger map
 
@@ -287,6 +288,8 @@ The DLL exports these `extern "C" fn() -> u8` a layer can ask, through `GetModul
 </details>
 
 ## Build and test
+
+Only developers need these steps. After building, run `python tools/package.py target/release/dualsense_ps5.dll` from a clean source checkout with Python 3.9+ and Git to rebuild the ZIP. When publishing a new build, update the pinned download links and SHA-256 above.
 
 Use Rust 1.88 or newer and a C compiler for the bundled Opus encoder. On Windows with MSVC,
 run the following from the repository root.
