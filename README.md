@@ -4,7 +4,7 @@
 
 <a href="#quick-start"><img src="docs/setup.svg" width="24%" alt="Quick start"></a> <a href="#audio-output"><img src="docs/audio.svg" width="24%" alt="PC audio"></a> <a href="#trigger-map"><img src="docs/map.svg" width="24%" alt="Triggers"></a> <a href="#troubleshooting"><img src="docs/fix.svg" width="24%" alt="Troubleshooting"></a>
 
-### [⬇ Download for Windows x64 · 936 KiB](https://github.com/yadavsachinX/dualsense-vodka/raw/b7924a1f6b14be45bae47d8a010da8997a36c5b7/downloads/DualSense-Win64.zip)
+### [⬇ Download for Windows x64 · 939 KiB](https://github.com/yadavsachinX/dualsense-vodka/raw/641f30f8b1cbf0120295ef857726dc24138f551d/downloads/DualSense-Win64.zip)
 
 **[Open the preset builder](docs/cue-explorer.html)** · [Controller map](#controller-map) · [Light bar](#lights) · [Build and test](#build-and-test)
 
@@ -20,7 +20,7 @@ Feel the engine through the grips, see wanted stars on the player LEDs and choos
 
 Requires a compatible PC layer that loads DLLs from `mods` before startup, such as VODKA, larp, VIctory or darner.
 
-1. Close the game. [Download the Windows ZIP](https://github.com/yadavsachinX/dualsense-vodka/raw/b7924a1f6b14be45bae47d8a010da8997a36c5b7/downloads/DualSense-Win64.zip) and select **Extract All**.
+1. Close the game. [Download the Windows ZIP](https://github.com/yadavsachinX/dualsense-vodka/raw/641f30f8b1cbf0120295ef857726dc24138f551d/downloads/DualSense-Win64.zip) and select **Extract All**.
 2. Open the extracted `mods` folder. Copy **dualsense-ps5.dll** and **dualsense-ps5.ini** into your layer’s existing `mods` folder. If it has none, copy the whole `mods` folder beside the layer executable.
 3. Connect your controller and launch the game. Look for `mods/dualsense-ps5.log` to confirm the mod loaded.
 
@@ -42,7 +42,7 @@ The ZIP keeps calls on your **PC or headphones**, with haptics on. No Rust insta
 <details>
 <summary><strong>Verify the download or inspect the source</strong></summary>
 
-This experimental unsigned DLL was cross-compiled with Rust 1.88 and MinGW-w64. [Source snapshot](https://github.com/yadavsachinX/dualsense-vodka/tree/afaccdda5c8e33a9db05cf22cbc52afee907f8dc) · [Archive](downloads/DualSense-Win64.zip) · [Packaging script](tools/package.py)
+This experimental unsigned DLL was cross-compiled with Rust 1.88 and MinGW-w64. [Source snapshot](https://github.com/yadavsachinX/dualsense-vodka/tree/aa71f94f675eafe99938441d3c9a873351a94b9f) · [Archive](downloads/DualSense-Win64.zip) · [Packaging script](tools/package.py)
 
 Run this in PowerShell from the folder containing the downloaded ZIP.
 
@@ -50,7 +50,7 @@ Run this in PowerShell from the folder containing the downloaded ZIP.
 Get-FileHash .\DualSense-Win64.zip -Algorithm SHA256
 ```
 
-Expected SHA-256 for this ZIP is `9b8c7c144adc6d68138110bccfbd2d25a16c1435c09158a40547f3b603b87149`.
+Expected SHA-256 for this ZIP is `a9a82e5cb332d0064cdca9854406a7c73b81437b761f86683fbad79b1caabf16`.
 
 </details>
 
