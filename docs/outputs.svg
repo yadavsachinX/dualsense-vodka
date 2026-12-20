@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 324" role="img" aria-labelledby="title">
+<title id="title">DualSense output map. L2 and R2, light bar, speaker, player LEDs and actuators.</title>
+<defs>
+ <linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#0b192d"/><stop offset="1" stop-color="#171333"/></linearGradient>
+ <linearGradient id="light"><stop stop-color="#42efe6"/><stop offset="1" stop-color="#bfa5ff"/></linearGradient>
+ <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".9" fill="#a8cdf9" opacity=".14"/></pattern>
+ <pattern id="holes" width="7" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#aab6d1"/></pattern>
+</defs>
+<rect width="960" height="324" rx="20" fill="url(#bg)"/>
+<rect width="960" height="324" rx="20" fill="url(#grid)"/>
+<g font-family="Arial,sans-serif" text-anchor="middle" font-weight="bold" font-size="18">
+<g fill="#14253b" stroke-width="2">
+<rect id="left" x="323" y="28" width="85" height="48" rx="17" stroke="#42efe6"/>
+<rect id="right" x="552" y="28" width="85" height="48" rx="17" stroke="#c5a4ff"/>
+</g>
+<g fill="#fbfcff"><text x="365" y="54">L2</text><text x="595" y="54">R2</text></g>
+<path d="M324 76Q348 53 398 65Q480 72 562 65Q612 53 636 76C665 105 706 265 666 284C622 305 589 211 566 202Q480 226 394 202C371 211 338 305 294 284C254 265 295 105 324 76Z" fill="#dde7fa" stroke="#fff" stroke-width="3"/>
+<path fill="#142039" d="M375 66Q480 75 585 66L556 137Q569 160 600 185L654 280Q634 275 593 218L563 201Q480 226 397 201L367 218Q326 275 306 280L360 185Q391 160 404 137Z"/>
+<path d="M389 76L405 133Q480 145 555 133L571 76" stroke="url(#light)" stroke-width="5" fill="#243352"/>
+<rect x="456" y="155" width="48" height="19" fill="url(#holes)"/>
+<path stroke="#f7fbff" stroke-width="4" stroke-dasharray="6 6" d="M453 147h55"/>
+<g fill="#142039" stroke="#657693" stroke-width="3"><circle cx="409" cy="180" r="27"/><circle cx="551" cy="180" r="27"/></g>
+<g fill="#273753"><circle cx="409" cy="180" r="19"/><circle cx="551" cy="180" r="19"/><path d="M343 96h15v17h17v15h-17v17h-15v-17h-17v-15h17Z"/>
+<circle cx="610" cy="100" r="10"/><circle cx="610" cy="142" r="10"/><circle cx="589" cy="121" r="10"/><circle cx="631" cy="121" r="10"/></g>
+<g fill="none" stroke-width="1.7">
+<path stroke="#42efe6" d="M323 48H217L190 75H36M401 111H393L340 164H36M311 243H36"/>
+<path stroke="#c5a4ff" d="M637 48H743L770 75H924M504 147H561L578 164H924M504 169H525L599 243H924"/>
+</g>
+<g text-anchor="start" fill="#79f5ea" font-size="21"><text x="36" y="64">Left trigger</text><text x="36" y="153">Light bar</text><text x="36" y="232">Haptics</text></g>
+<g text-anchor="end" fill="#d0baff" font-size="21"><text x="924" y="64">Right trigger</text><text x="924" y="153">Player LEDs</text><text x="924" y="232">Speaker</text></g>
+<g font-size="16" font-weight="normal" fill="#ced8ec"><g text-anchor="start"><text x="36" y="98">Fuel · stealth · stamina</text><text x="36" y="187">Game colours · status</text><text x="36" y="266">Audio + motor mix</text></g>
+<g text-anchor="end"><text x="924" y="98">Vehicle · magazine</text><text x="924" y="187">Ammo · wanted stars</text><text x="924" y="266">Calls · police radio</text></g></g>
+</g></svg>
