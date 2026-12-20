@@ -1,13 +1,31 @@
-# DualSense for VODKA and compatible PC layers
+<div align="center">
 
-This fork of [StuartVoid’s DualSense PS5](https://github.com/StuartVoid/dualsense-ps5-compatibility)
-combines haptics, rumble, controller audio and lighting for GTA VI Xbox Series build **1.0.2.1**.
-It also adds [optional adaptive trigger cues](#adaptive-trigger-cues) for selected gameplay events.
+# DualSense for VODKA
 
-**Experimental.** The Windows x64 build and portable tests have been checked. In-game behavior,
-controller feel and release timing still need testing on physical hardware.
+**GTA VI · Xbox Series build 1.0.2.1 · Windows 10 / 11 · USB + Bluetooth**
 
-## Requirements
+[Haptics](#signal-path) · [Speaker](#presets) · [Light bar](#lights) · [Adaptive triggers](#trigger-map) · [Build and test](#build-and-test)
+
+<a href="#trigger-map"><img src="docs/outputs.svg" width="100%" alt="Controller output map. Select to explore L2, R2 and shared cues."></a>
+
+<a href="#quick-start"><img src="docs/setup.svg" width="32%" alt="Quick start"></a> <a href="#trigger-map"><img src="docs/map.svg" width="32%" alt="Explore cues"></a> <a href="#troubleshooting"><img src="docs/fix.svg" width="32%" alt="Troubleshoot"></a>
+
+</div>
+
+This fork of [StuartVoid’s DualSense PS5](https://github.com/StuartVoid/dualsense-ps5-compatibility) mixes rumble into haptics while preserving speaker audio, lights and native trigger effects. Optional event cues add brief resistance to L2 and R2.
+
+> [!TIP]
+> **[Open the offline cue explorer](docs/cue-explorer.html)** · On the file page, select **Download raw file** and open the saved HTML in a browser. Pick any of eight events, see the active triggers and download a matching INI preset. The preview runs locally without controller access.
+
+> [!NOTE]
+> Experimental build. The Windows x64 DLL compiled and 22 portable tests passed with simulated writes. In-game timing and physical controller behavior still need verification.
+
+## Quick start
+
+Choose your setup. Expand a row for instructions.
+
+<details>
+<summary><strong>01 · First install with USB</strong></summary>
 
 - GTA VI, Xbox Series build 1.0.2.1 (PC), on a PC layer that loads DLLs from `mods` before startup.
   Supported targets include VODKA, larp/LarpCity, VIctory and darner.
@@ -15,61 +33,78 @@ controller feel and release timing still need testing on physical hardware.
 - [ViceHook](https://github.com/0x000NULL/vicehook) for game-state indicators and optional trigger cues.
   Basic haptics, speaker output and game-supplied colours work independently of ViceHook.
 
-## Features
+1. [Build the DLL](#build-and-test) and connect the controller with a data-capable USB cable.
+2. Place `dualsense-ps5.dll` and [dualsense-ps5.ini](dualsense-ps5.ini) in the layer’s `mods` folder.
+3. Start the game and check `mods/dualsense-ps5.log` for the detected controller and installed hooks.
 
-- **Haptics.** The game's haptic sounds, which the PS5 version plays on the pad's actuators, play on your
-  DualSense. This works over USB (through the pad's audio) and over Bluetooth.
-- **PS5 feel.** The PS5's haptic strength, its band limit for the actuators and its engine haptics. Its rumble
-  levels for shakes and impacts. The player 1 light.
-- **Speaker.** Phone, calls and the police radio come from the pad's speaker, as on the PS5. Over Bluetooth the
-  sound is sent as Opus. `speaker_volume` in the ini turns it down.
-- **Light bar and player lights.** The game's own PS5 light colours (police lights and the like) show first.
-  The rest of the time the bar shows the game's state: health (or stamina), wanted level in police blue and red,
-  stealth (yellow as someone grows suspicious, red when you are spotted) and fuel while you drive. The player lights
-  under the touchpad show how full your magazine is, and your wanted stars over it. The game's state is read
-  through [ViceHook](https://github.com/0x000NULL/vicehook); without it, only the game's own colours show.
-- **Adaptive Speed Limiter** (off by default). The PS5's driving aid: with the gas held lightly, the car keeps
-  to the road's speed limit.
+USB uses the controller’s audio endpoint. Channel 2 carries speaker audio and channels 3 and 4 drive the actuators.
 
-## Install
+</details>
 
-Close the game and back up your DLL and INI outside `mods`. If upgrading, keep your existing INI.
-The new trigger cues default to off when the key is absent.
+<details>
+<summary><strong>02 · First install with Bluetooth</strong></summary>
 
-1. Put `dualsense-ps5.dll` and `dualsense-ps5.ini` in the game's `mods` folder (the one your layer loads mods from).
-2. With `haptics=1` the mod switches off VODKA's and larp's own DualSense haptics as it loads
-   (`LARP_DS_HAPTICS=0`), so they play once. On another layer that has its own, turn those off.
-3. Start the game. `mods\dualsense-ps5.log` lists each part and whether it was placed.
+Use Windows 10 or 11, a DualSense or DualSense Edge and a compatible layer for build 1.0.2.1. Pair the controller in Windows and unplug USB for this test.
 
-Restart after changing settings. To roll back, restore both backups. To uninstall, remove the DLL.
+1. Put the [built DLL](#build-and-test) and [default INI](dualsense-ps5.ini) in `mods`.
+2. Launch the game and look for `haptics: playing over Bluetooth` in the log.
+3. Check short menu ticks, then listen for controller audio during rumble. Bluetooth sends Opus speaker audio alongside haptic samples.
 
-## Adaptive trigger cues
+</details>
 
-With one controller connected and ViceHook loaded, set these keys in the existing
-`[dualsense-ps5]` section of [dualsense-ps5.ini](dualsense-ps5.ini).
+<details>
+<summary><strong>03 · Upgrade, roll back or remove</strong></summary>
 
-```ini
-scene_triggers=1
-lightbar=1
-```
+Close the game and back up the DLL and INI outside `mods`. Replace the DLL and keep the old INI. Missing `scene_triggers` means off. Restore both backups to roll back or remove the DLL to uninstall.
 
-The cues reuse the indicator readings. The layer report hook must be active so the mod can
-see when a native effect takes control. Set `scene_triggers=0` to disable the added cues.
+</details>
 
-| Event | Trigger | Requested duration | Indicator setting |
-| --- | --- | ---: | --- |
-| Enter a vehicle | R2 | 150 ms | `lightbar_fuel=1` |
-| Fuel falls to 15% or below | L2 | 110 ms | `lightbar_fuel=1` |
-| Suspicion reaches 50% | L2 | 90 ms | `lightbar_stealth=1` |
-| Detection begins | L2 | 140 ms | `lightbar_stealth=1` |
-| Magazine indicator drops a level | R2 | 90 ms | `player_lights=ammo` |
-| Wanted level rises | Both | 110 ms | Wanted or player lights enabled |
-| Health falls by at least 5 percentage points in one sample | Both | 130 ms | `lightbar_base=health` |
-| Stamina falls to 20% or below | L2 | 90 ms | `lightbar_base=stamina` |
+With `haptics=1`, the mod disables duplicate VODKA and larp haptics via `LARP_DS_HAPTICS=0`. Disable duplicate output manually on other layers if needed.
 
-Choose health or stamina as the base. The magazine indicator tracks quarters of a magazine,
-so changing weapons can also cause a cue. There is no dedicated signal for each shot,
-braking, menus or individual cutscenes.
+## Trigger map
+
+Select **[L2](#left-trigger)**, **[R2](#right-trigger)** or **[both](#both-triggers)**. Times are requested durations. [Read the cue logic](src/cues.rs).
+
+To enable cues, connect one controller, load [ViceHook](https://github.com/0x000NULL/vicehook) and use the [cue preset](#presets). The layer report hook must be active. Set `scene_triggers=0` to disable custom cues.
+
+### Left trigger
+
+| Event | L2 | Indicator setting |
+| --- | ---: | --- |
+| Low fuel | 110 ms | `lightbar_fuel=1` |
+| Growing suspicion | 90 ms | `lightbar_stealth=1` |
+| Detected | 140 ms | `lightbar_stealth=1` |
+| Low stamina | 90 ms | `lightbar_base=stamina` |
+
+### Right trigger
+
+| Event | R2 | Indicator setting |
+| --- | ---: | --- |
+| Enter a vehicle | 150 ms | `lightbar_fuel=1` |
+| Magazine drops | 90 ms | `player_lights=ammo` |
+
+### Both triggers
+
+| Event | Both | Indicator setting |
+| --- | ---: | --- |
+| Wanted level rises | 110 ms | `lightbar_wanted=police` |
+| Health drops | 130 ms | `lightbar_base=health` |
+
+<details>
+<summary><strong>What exactly fires each cue?</strong></summary>
+
+- **Enter a vehicle** — The character changes from on foot to seated in a vehicle.
+- **Low fuel** — Fuel crosses from above 15% to 15% or less while seated.
+- **Growing suspicion** — Suspicion crosses 50% on the way up.
+- **Detected** — Detection changes from inactive to active.
+- **Magazine drops** — The magazine indicator loses a quarter-level. Switching weapons can also cause this.
+- **Wanted level rises** — The wanted level increases. Any enabled wanted display or player LED mode supplies this reading.
+- **Health drops** — Health drops by at least five percentage points in one sample and stays above zero.
+- **Low stamina** — Stamina crosses from above 20% to 20% or less.
+
+Health and stamina share one setting. There is no dedicated signal for braking, individual shots, menus or cutscenes.
+
+</details>
 
 Custom cues use strength **1 of 8** in the last four trigger zones and share a three-second
 cooldown. Native effects keep their original strength. If the layer takes over one trigger,
@@ -78,7 +113,125 @@ stops issuing cues after an unresolved write failure. A crash, disconnect or del
 can prevent timely release. If resistance persists, stop using the effect, close the game
 and power off the controller. Avoid forcing the trigger.
 
-## How simultaneous output works
+## Presets
+
+Expand one option. Replace the matching keys under `[dualsense-ps5]` in the [INI](dualsense-ps5.ini), then restart. These snippets change only the listed keys.
+
+<details>
+<summary><strong>Event cues · health, driving, stealth and wanted level</strong></summary>
+
+```ini
+scene_triggers=1
+lightbar=1
+lightbar_base=health
+lightbar_fuel=1
+lightbar_stealth=1
+lightbar_wanted=police
+player_lights=ammo
+```
+
+</details>
+
+<details>
+<summary><strong>Stamina · switch the base reading</strong></summary>
+
+```ini
+scene_triggers=1
+lightbar=1
+lightbar_base=stamina
+```
+
+</details>
+
+<details>
+<summary><strong>Quiet speaker · keep haptics and reduce call volume</strong></summary>
+
+```ini
+haptics=1
+speaker=1
+speaker_volume=35
+```
+
+</details>
+
+<details>
+<summary><strong>Driving · enable the optional adaptive speed limiter</strong></summary>
+
+```ini
+speed_limiter=1
+lightbar=1
+lightbar_fuel=1
+```
+
+</details>
+
+<details>
+<summary><strong>Native triggers · disable added cues and the speed limiter</strong></summary>
+
+```ini
+scene_triggers=0
+speed_limiter=0
+```
+
+</details>
+
+The speed limiter eases off the throttle near the road limit during a light press. The speaker carries calls and police radio. `ps5_feel=1` enables PS5-style gain, actuator filtering, engine haptics, shake levels and the player-one light.
+
+## Lights
+
+<details>
+<summary><strong>Which colour wins when several events overlap?</strong></summary>
+
+The first available effect wins. [Inspect the indicator](src/indicator.rs) or [see how game colours override it](src/lights.rs).
+
+| Priority | Source | What you see |
+| ---: | --- | --- |
+| 1 | Game | The game’s own colour |
+| 2 | Wanted | Police flashes or star colours |
+| 3 | Detected | Yellow flashes, then red |
+| 4 | Suspicion | Yellow brightens with suspicion |
+| 5 | Fuel | Green to red, flashing at low fuel |
+| 6 | Base | Health, stamina or game colours only |
+
+The player LEDs show wanted stars over magazine level. Without ViceHook the game can still supply its own colours.
+
+</details>
+
+## Troubleshooting
+
+<details>
+<summary><strong>No trigger cues</strong></summary>
+
+Look for both `trigger cues enabled for indicator events` and `light bar indicator: running as a ViceHook script` in `mods/dualsense-ps5.log`. Check the [preset](#presets), one connected pad and the three-second cooldown. An active native effect can reserve either trigger.
+
+</details>
+
+<details>
+<summary><strong>A trigger stays stiff</strong></summary>
+
+Stop using the effect. Close the game, power off the controller and set `scene_triggers=0` before restarting. Do not force the trigger.
+
+</details>
+
+<details>
+<summary><strong>Haptics or audio drop out during rumble</strong></summary>
+
+Check the log for `layer's DualSense reports: seen`. A layer that bypasses the intercepted write path can override output. Test one connection at a time. The mod reads `haptics` from the INI independently of the game vibration setting.
+
+</details>
+
+<details>
+<summary><strong>A hook is missing or I need a diagnostic log</strong></summary>
+
+Check the build number and look for `not placed`. Modified game bytes can cause hooks to be skipped. Set `log_haptics=1` temporarily, reproduce the issue and turn it back off.
+
+</details>
+
+## Signal path
+
+[Layer reports](src/layer.rs) → [Output merge](src/output.rs) → [USB or Bluetooth](src/pad.rs)
+
+[Indicator samples](src/game.rs) → [Event detector](src/cues.rs) → [Trigger worker](src/trigger.rs)
 
 The mod mixes motor requests into streamed haptics because the controller’s native rumble
 mode can silence haptics and speaker audio. It handles both rumble flags, preserves the last
@@ -90,15 +243,8 @@ USB and Bluetooth track motor requests separately. One audio stream runs at a ti
 Controllers on the same transport share motor state. Layers that bypass the intercepted
 `WriteFile` call can still override outputs.
 
-## Troubleshooting
-
-- Check `mods/dualsense-ps5.log` for missing hooks. The mod skips hooks when the game bytes
-  differ from the expected build or another mod has changed them.
-- For missing cues, check ViceHook, the indicator settings above and the controller count.
-  Temporarily enable `log_haptics=1` to inspect layer reports, then turn logging off.
-- The mod does not read the game’s vibration setting. Use `haptics=0` in the INI.
-
-## For layer authors
+<details>
+<summary><strong>Layer authors · DLL exports and compatibility</strong></summary>
 
 The DLL exports these `extern "C" fn() -> u8` a layer can ask, through `GetModuleHandleW("dualsense-ps5.dll")` and
 `GetProcAddress`:
@@ -110,6 +256,8 @@ The DLL exports these `extern "C" fn() -> u8` a layer can ask, through `GetModul
 - `dualsense_ps5_feel`: the PS5 feel is on. On the PS5, the light bar is dark until the game sets a colour.
 - `dualsense_ps5_lights`: 1 since 1.1.0. The mod drives the light bar and the player lights, the game's own PS5
   colours included, and writes them into your DualSense reports as they go out. Leave them alone.
+
+</details>
 
 ## Build and test
 
@@ -150,3 +298,5 @@ Verify that disabling cues restores the layer’s trigger behavior.
 - Bluetooth speaker report: [DS5Dongle](https://github.com/awalol/DS5Dongle) (MIT).
 - Bluetooth haptics report layout: Sdore's research in [SAxense](https://apps.sdore.me/SAxense). No code was copied.
 - libopus 1.5.2 (Xiph.Org, BSD-3-Clause, `third-party/opus-1.5.2/COPYING`).
+
+[↑ Back to the controller](#dualsense-for-vodka) · [Presets](#presets) · [Troubleshooting](#troubleshooting)

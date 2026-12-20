@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DualSense · Cue explorer</title>
+<style>
+*{box-sizing:border-box}body{background:#080f1e;color:#f1f6ff;font:16px/1.5 system-ui;margin:0}main{max-width:1040px;margin:auto;padding:4vw 20px}h1{font-size:clamp(32px,5vw,53px);letter-spacing:-.045em;line-height:1.05;margin:10px 0}p{color:#bac9dc;margin:8px 0 18px}small{color:#74efdf;font:700 13px monospace;letter-spacing:2px}svg{display:block;width:100%;margin:20px 0}button{font:inherit;color:inherit;cursor:pointer;border-radius:10px;border:1px solid #374962;background:#18243c;padding:12px;text-align:left}button:hover{background:#293a59}button:focus-visible{outline:3px solid #ffc481;outline-offset:2px}button[aria-pressed=true],#save{background:#75f4df;color:#092331;font-weight:650}section{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}article{background:#121d33;border-radius:16px;padding:20px}h2{font-size:24px;margin:4px 0}pre{background:#080f1e;padding:14px;border-radius:8px;color:#a8f6e7;overflow:auto}#save{margin-top:12px}#left.active{fill:#007e79;stroke-width:5}#right.active{fill:#8042ca;stroke-width:5}footer{margin:24px 0;color:#95a9c3;font-size:14px}label{display:block;margin:12px 0}input{accent-color:#75f4df;vertical-align:middle} @media(max-width:700px){section{grid-template-columns:1fr}main{padding:22px 12px}button{padding:9px;font-size:14px}}
+</style><main><small>DUALSENSE / OFFLINE PREVIEW</small><h1>Which trigger responds?</h1>
+<p>Pick an event to highlight the requested trigger. This visual guide never connects to your controller or game.</p>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 324" role="img" aria-labelledby="title">
+<title id="title">DualSense output map. L2 and R2, light bar, speaker, player LEDs and actuators.</title>
+<defs>
+ <linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#0b192d"/><stop offset="1" stop-color="#171333"/></linearGradient>
+ <linearGradient id="light"><stop stop-color="#42efe6"/><stop offset="1" stop-color="#bfa5ff"/></linearGradient>
+ <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".9" fill="#a8cdf9" opacity=".14"/></pattern>
+ <pattern id="holes" width="7" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.5" fill="#aab6d1"/></pattern>
+</defs>
+<rect width="960" height="324" rx="20" fill="url(#bg)"/>
+<rect width="960" height="324" rx="20" fill="url(#grid)"/>
+<g font-family="Arial,sans-serif" text-anchor="middle" font-weight="bold" font-size="18">
+<g fill="#14253b" stroke-width="2">
+<rect id="left" x="323" y="28" width="85" height="48" rx="17" stroke="#42efe6"/>
+<rect id="right" x="552" y="28" width="85" height="48" rx="17" stroke="#c5a4ff"/>
+</g>
+<g fill="#fbfcff"><text x="365" y="54">L2</text><text x="595" y="54">R2</text></g>
+<path d="M324 76Q348 53 398 65Q480 72 562 65Q612 53 636 76C665 105 706 265 666 284C622 305 589 211 566 202Q480 226 394 202C371 211 338 305 294 284C254 265 295 105 324 76Z" fill="#dde7fa" stroke="#fff" stroke-width="3"/>
+<path fill="#142039" d="M375 66Q480 75 585 66L556 137Q569 160 600 185L654 280Q634 275 593 218L563 201Q480 226 397 201L367 218Q326 275 306 280L360 185Q391 160 404 137Z"/>
+<path d="M389 76L405 133Q480 145 555 133L571 76" stroke="url(#light)" stroke-width="5" fill="#243352"/>
+<rect x="456" y="155" width="48" height="19" fill="url(#holes)"/>
+<path stroke="#f7fbff" stroke-width="4" stroke-dasharray="6 6" d="M453 147h55"/>
+<g fill="#142039" stroke="#657693" stroke-width="3"><circle cx="409" cy="180" r="27"/><circle cx="551" cy="180" r="27"/></g>
+<g fill="#273753"><circle cx="409" cy="180" r="19"/><circle cx="551" cy="180" r="19"/><path d="M343 96h15v17h17v15h-17v17h-15v-17h-17v-15h17Z"/>
+<circle cx="610" cy="100" r="10"/><circle cx="610" cy="142" r="10"/><circle cx="589" cy="121" r="10"/><circle cx="631" cy="121" r="10"/></g>
+<g fill="none" stroke-width="1.7">
+<path stroke="#42efe6" d="M323 48H217L190 75H36M401 111H393L340 164H36M311 243H36"/>
+<path stroke="#c5a4ff" d="M637 48H743L770 75H924M504 147H561L578 164H924M504 169H525L599 243H924"/>
+</g>
+<g text-anchor="start" fill="#79f5ea" font-size="21"><text x="36" y="64">Left trigger</text><text x="36" y="153">Light bar</text><text x="36" y="232">Haptics</text></g>
+<g text-anchor="end" fill="#d0baff" font-size="21"><text x="924" y="64">Right trigger</text><text x="924" y="153">Player LEDs</text><text x="924" y="232">Speaker</text></g>
+<g font-size="16" font-weight="normal" fill="#ced8ec"><g text-anchor="start"><text x="36" y="98">Fuel · stealth · stamina</text><text x="36" y="187">Game colours · status</text><text x="36" y="266">Audio + motor mix</text></g>
+<g text-anchor="end"><text x="924" y="98">Vehicle · magazine</text><text x="924" y="187">Ammo · wanted stars</text><text x="924" y="266">Calls · police radio</text></g></g>
+</g></svg>
+
+<section><nav aria-label="Gameplay events"></nav><article><div aria-live="polite"><small id="side"></small><h2 id="name"></h2><p id="desc"></p><pre id="keys"></pre></div>
+<label><input type="checkbox" id="enable" checked> Include scene cues in the preset</label>
+<button id="save">Download INI preset ↓</button></article></section>
+<footer>Presets start with the repository defaults. Selecting stamina replaces the health reading. Keep a backup of your settings. Cues require ViceHook, one detected controller and the layer report hook. Native effects take priority. The preview shows isolated events and skips the three-second cooldown.</footer></main>
+<script>
+const events = [["Enter a vehicle", "R2", 150, "lightbar_fuel=1", "The character changes from on foot to seated in a vehicle."], ["Low fuel", "L2", 110, "lightbar_fuel=1", "Fuel crosses from above 15% to 15% or less while seated."], ["Growing suspicion", "L2", 90, "lightbar_stealth=1", "Suspicion crosses 50% on the way up."], ["Detected", "L2", 140, "lightbar_stealth=1", "Detection changes from inactive to active."], ["Magazine drops", "R2", 90, "player_lights=ammo", "The magazine indicator loses a quarter-level. Switching weapons can also cause this."], ["Wanted level rises", "Both", 110, "lightbar_wanted=police", "The wanted level increases. Any enabled wanted display or player LED mode supplies this reading."], ["Health drops", "Both", 130, "lightbar_base=health", "Health drops by at least five percentage points in one sample and stays above zero."], ["Low stamina", "L2", 90, "lightbar_base=stamina", "Stamina crosses from above 20% to 20% or less."]];
+const defaults = "; DualSense PS5 settings. 1 is on, 0 is off. Read when the game starts.\n; haptics: the game's haptic sounds on the pad's actuators, over USB or Bluetooth.\n; haptics_gain_db: our strength on them, -24 to 24 dB. Empty: 0 dB with ps5_feel (the game's own PS5 strength), else 8.\n; ps5_feel: the PS5's haptic strength and band limit, its engine haptics, its rumble levels for shakes and impacts,\n;           and the player 1 light.\n; speed_limiter: the PS5's Adaptive Speed Limiter (eases off the gas at the road's speed limit while you hold it lightly).\n; speaker: phone, calls and the police radio on the pad's speaker, as on the PS5.\n; speaker_volume: their volume on it, 0 to 100 percent of the game's level. Lower it if they sound loud or harsh.\n; lightbar: 1 = the light bar and player lights show the game (the game's own PS5 colours always come first).\n;           The game's state needs ViceHook; without it only the game's own colours show.\n; lightbar_base: health, stamina, or game (only the game's own colours).\n; lightbar_wanted: police (blue and red), stars (a colour per star) or off.\n; lightbar_police: red (blue and red) or blue_off (blue and off).\n; lightbar_stealth: 1 = yellow as someone grows suspicious, flashes and turns red when you are spotted.\n; lightbar_fuel: 1 = in a car, green to red with the tank, flashes when it runs low.\n; player_lights: ammo (how full the magazine is, wanted stars over it), wanted (stars), or off (player 1 only).\n; log_haptics: for a bug report, a line in dualsense-ps5.log for each haptic sound and each controller report of the layer.\n[dualsense-ps5]\n; Optional short low-strength cues. Requires lightbar=1 and ViceHook.\nscene_triggers=0\nhaptics=1\nhaptics_gain_db=\nps5_feel=1\nspeed_limiter=0\nspeaker=1\nspeaker_volume=100\nlog_haptics=0\nlightbar=1\nlightbar_base=health\nlightbar_wanted=police\nlightbar_police=red\nlightbar_stealth=1\nlightbar_fuel=1\nplayer_lights=ammo\n";
+const el=id=>document.getElementById(id);
+let index=0;
+function select(i){
+ index=i;
+ const [name,side,ms,key,desc]=events[i];
+ document.querySelectorAll('nav button').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
+ el('left').classList.toggle('active',side!=='R2');
+ el('right').classList.toggle('active',side!=='L2');
+ el('name').textContent=name;
+ el('side').textContent=(side==='Both'?'L2 + R2':side)+'  /  '+ms+' ms  /  1 of 8';
+ el('desc').textContent=desc;
+ el('keys').textContent='scene_triggers='+Number(el('enable').checked)+'\nlightbar=1\n'+key;
+}
+events.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);document.querySelector('nav').append(b)});
+el('enable').onchange=()=>select(index);
+el('save').onclick=()=>{
+ let ini=defaults;
+ for(const pair of el('keys').textContent.split('\n')){
+ const key=pair.split('=')[0];
+ ini=ini.replace(new RegExp('^'+key+'=.*$','m'),pair);
+ }
+ const a=document.createElement('a'); a.download='dualsense-ps5.ini';
+ a.href=URL.createObjectURL(new Blob([ini],{type:'text/plain'})); a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+select(0);
+</script></html>
