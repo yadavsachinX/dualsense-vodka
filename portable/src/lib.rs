@@ -1,4 +1,6 @@
 //! Exercise the real report and cue code with a simulated HID device.
+#[path = "../../src/synth.rs"]
+pub mod synth;
 #[path = "../../src/band.rs"]
 pub mod band;
 #[path = "../../src/config.rs"]

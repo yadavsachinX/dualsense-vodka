@@ -87,7 +87,7 @@ Setting `speaker_volume=0` can silence routed dialogue. Use `speaker=0` to keep 
 > **[Try all eight events](docs/cue-explorer.html)** · Choose **Download raw file** on GitHub and open the saved HTML locally. Switch between PC and controller audio, preview the trigger response and export an INI. The preview works offline without touching the controller.
 
 > [!NOTE]
-> Experimental build. The Windows x64 DLL compiled and 22 portable tests passed with simulated writes. In-game timing and physical controller behavior still need verification.
+> Experimental build. The Windows x64 DLL compiled and 31 portable tests passed with simulated writes. In-game timing and physical controller behavior still need verification.
 
 ## Trigger map
 
@@ -205,12 +205,24 @@ speed_limiter=0
 
 The speed limiter eases off the throttle near the road limit during a light press. The speaker carries calls and police radio. `ps5_feel=1` enables PS5-style gain, actuator filtering, engine haptics, shake levels and the player-one light.
 
+## Rumble and light bar options
+
+These settings are optional. Older INIs keep their existing behavior. Edit the keys under `[dualsense-ps5]` or expand **Rumble and lighting** in the [offline preset builder](docs/cue-explorer.html), then restart the game.
+
+| Option | Default | When to change it |
+| --- | --- | --- |
+| `rumble_synth` | `0` | Set to `1` for smoother motor starts and stops. USB reduces rumble under loud game haptics. Bluetooth adds separate tones after filtering. |
+| `ps5_lightbar` | `1` | Set to `0` to skip the game's RGB effects and dark idle bar. Keep `lightbar=1` for indicators and optional scene cues. |
+| `light_refresh` | `0` | Set to `1` if a remapper leaves the wrong colour. With the layer hook and indicators enabled, the mod resends the current colour every three seconds for one connected controller on its active haptics stream. |
+
+To give RGB control back to the layer completely, set both `ps5_lightbar=0` and `lightbar=0`. This also turns off indicator-based scene cues. The player-one LED still follows `ps5_feel`. These switches leave `speaker` and `speaker_volume` unchanged.
+
 ## Lights
 
 <details>
 <summary><strong>Which colour wins when several events overlap?</strong></summary>
 
-The first available effect wins. [Inspect the indicator](src/indicator.rs) or [see how game colours override it](src/lights.rs).
+The first enabled, available effect wins. [Inspect the indicator](src/indicator.rs) or [see how game colours override it](src/lights.rs).
 
 | Priority | Source | What you see |
 | ---: | --- | --- |
@@ -281,9 +293,8 @@ The DLL exports these `extern "C" fn() -> u8` a layer can ask, through `GetModul
   already plays your motors in the haptics.
 - `dualsense_ps5_playing`: always 0 since 1.0.3 (it used to ask you to still your motors while haptics sounded).
   `dualsense_ps5_bt_streaming` and `dualsense_ps5_bt_playing` are 1.0.0's names for these two.
-- `dualsense_ps5_feel`: the PS5 feel is on. On the PS5, the light bar is dark until the game sets a colour.
-- `dualsense_ps5_lights`: 1 since 1.1.0. The mod drives the light bar and the player lights, the game's own PS5
-  colours included, and writes them into your DualSense reports as they go out. Leave them alone.
+- `dualsense_ps5_feel`: the PS5 feel is on. The dark idle bar also requires `ps5_lightbar=1`.
+- `dualsense_ps5_lights`: returns 1 when either `ps5_lightbar` or `lightbar` is enabled. When both are off, the layer can drive RGB.
 
 </details>
 
@@ -318,6 +329,7 @@ Verify that disabling cues restores the layer’s trigger behavior.
 
 [GPL-3.0-or-later](LICENSE).
 
+- Rumble synthesis and light controls adapted from [felix-297’s PR #1](https://github.com/StuartVoid/dualsense-ps5-compatibility/pull/1) at [0818519](https://github.com/felix-297/dualsense-ps5-compatibility/commit/0818519401846dd4a0592d91e4d885a2018423a2). The rumble voices build on VODKA PR 518 by swad231 and larpcity/larp PRs 1909 and 3351 by a-elkaim (GPL-3.0).
 - Trigger packet reference from [Nielk1’s DualSense effect factories](https://gist.github.com/Nielk1/6d54cc2c00d2201ccb8c2720ad7538db).
 - Haptics port: lobomfz, VIctory-xmem#273. Bluetooth haptics, speaker and the standalone mod: StuartVoid.
 - PS5 feel, engine haptics, rumble levels, speed limiter and speaker routing: ported from

@@ -29,10 +29,11 @@ fn lock() -> std::sync::MutexGuard<'static, State> {
     STATE.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-/// The player 1 light and the dark bar of the PS5 feel.
-pub fn set_feel(on: bool) {
-    PLAYER_ONE.store(on, Ordering::Relaxed);
-    DARK.store(on, Ordering::Relaxed);
+/// The player 1 light of the PS5 feel, and its dark bar (`ps5_lightbar`: the PS5's own light bar, which the PS5 feel
+/// can leave to the layer).
+pub fn set_feel(player_one: bool, dark: bool) {
+    PLAYER_ONE.store(player_one, Ordering::Relaxed);
+    DARK.store(dark, Ordering::Relaxed);
 }
 
 fn shown(s: &State) -> Shown {
@@ -46,6 +47,11 @@ fn shown(s: &State) -> Shown {
 
 pub fn current() -> Shown {
     shown(&lock())
+}
+
+/// An extra state report can stop native motor output outside a haptics stream.
+pub fn refresh_allowed(streaming: bool, shown: Shown) -> bool {
+    streaming && shown.rgb.is_some()
 }
 
 /// Sends the lights to the pads when they changed.
@@ -96,6 +102,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn refresh_requires_active_stream_and_colour() {
+        let leds = Shown { rgb: None, leds: Some(4) };
+        assert!(!refresh_allowed(true, leds));
+        let lit = Shown { rgb: Some([1, 2, 3]), ..leds };
+        assert!(!refresh_allowed(false, lit));
+        assert!(refresh_allowed(true, lit));
+    }
+
+    #[test]
     fn the_games_colour_wins_and_stars_win_over_player_one() {
         let s = State { game: Some([1, 2, 3]), indicator: Lights { rgb: Some(0x20D69A), leds: Some(0x0A) }, sent: Shown::default() };
         assert_eq!(shown(&s), Shown { rgb: Some([1, 2, 3]), leds: Some(0x0A) });
@@ -104,5 +119,21 @@ mod tests {
         let mut e = [0u8; 47];
         apply(&mut e, Shown { rgb: Some([9, 8, 7]), leds: Some(0x04) });
         assert_eq!((e[1], e[38], e[41], e[43], e[44], e[45], e[46]), (0x14, 0x02, 0x02, 0x04, 9, 8, 7));
+    }
+
+    #[test]
+    fn the_ps5_feel_can_leave_the_bar_to_the_layer() {
+        let saved = (PLAYER_ONE.load(Ordering::Relaxed), DARK.load(Ordering::Relaxed));
+        let none = State { game: None, indicator: Lights { rgb: None, leds: None }, sent: Shown::default() };
+        set_feel(true, false);
+        assert_eq!(shown(&none), Shown { rgb: None, leds: Some(0x04) });
+        let mut e = [0u8; 47];
+        apply(&mut e, shown(&none));
+        assert_eq!((e[1], e[38], e[41], e[44], e[45], e[46]), (0x10, 0, 0, 0, 0, 0), "the bar is left out of the report");
+        let indicator = State { indicator: Lights { rgb: Some(0x102030), leds: None }, ..none };
+        assert_eq!(shown(&indicator).rgb, Some([0x10, 0x20, 0x30]), "the indicator still shows");
+        set_feel(true, true);
+        assert_eq!(shown(&State { game: None, indicator: Lights { rgb: None, leds: None }, sent: Shown::default() }).rgb, Some([0, 0, 0]));
+        set_feel(saved.0, saved.1);
     }
 }
