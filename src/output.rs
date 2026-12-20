@@ -81,6 +81,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn default_presets_keep_native_r2_notch_and_release() {
+        use crate::config::Config;
+        for ini in [include_str!("../dualsense-ps5.ini"), include_str!("../docs/pc-audio.ini")] {
+            let config = Config::parse(ini);
+            assert!(!config.scene_triggers);
+            assert!(config.haptics);
+            for (bt, at, length) in [(false, 1, 48), (true, 3, 78)] {
+                // A sample single-zone R2 program followed by the layer's release.
+                for effect in [[0x21, 0x80, 0], [0x05, 0, 0]] {
+                    let mut report = state_report(bt, length, Audio::Untouched, Shown::default());
+                    report[at] = 0x04 | RUMBLE;
+                    report[at + 10..at + 13].copy_from_slice(&effect);
+                    let out = merge(&report, config.haptics, config.speaker, Shown::default()).unwrap();
+                    assert_eq!(out[at], 0x04);
+                    assert_eq!(&out[at + 10..at + 21], &report[at + 10..at + 21]);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn simultaneous_output_preserves_both_trigger_programs() {
         for (bt, at, length) in [(false, 1, 48), (true, 3, 78), (true, 3, 547)] {
             for legacy in 0..=3 {

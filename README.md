@@ -4,7 +4,7 @@
 
 <a href="#quick-start"><img src="docs/setup.svg" width="24%" alt="Quick start"></a> <a href="#audio-output"><img src="docs/audio.svg" width="24%" alt="PC audio"></a> <a href="#trigger-map"><img src="docs/map.svg" width="24%" alt="Triggers"></a> <a href="#troubleshooting"><img src="docs/fix.svg" width="24%" alt="Troubleshooting"></a>
 
-### [⬇ Download for Windows x64 · 941 KiB](https://github.com/yadavsachinX/dualsense-vodka/raw/da5732dd2f3dbb5e6e0b99f9c6e0a2bbf3cdd3ac/downloads/DualSense-Win64.zip)
+### [⬇ Download for Windows x64 · 941 KiB](https://github.com/yadavsachinX/dualsense-vodkaEnhanced/raw/da5732dd2f3dbb5e6e0b99f9c6e0a2bbf3cdd3ac/downloads/DualSense-Win64.zip)
 
 **[Open the preset builder](docs/cue-explorer.html)** · [Controller map](#controller-map) · [Light bar](#lights) · [Build and test](#build-and-test)
 
@@ -44,7 +44,7 @@ Check the log for the mixer setting. Hearing calls on the PC is a separate choic
 
 ### Install
 
-1. Close the game. [Download the Windows ZIP](https://github.com/yadavsachinX/dualsense-vodka/raw/da5732dd2f3dbb5e6e0b99f9c6e0a2bbf3cdd3ac/downloads/DualSense-Win64.zip) and select **Extract All**.
+1. Close the game. [Download the Windows ZIP](https://github.com/yadavsachinX/dualsense-vodkaEnhanced/raw/da5732dd2f3dbb5e6e0b99f9c6e0a2bbf3cdd3ac/downloads/DualSense-Win64.zip) and select **Extract All**.
 2. Open the extracted `mods` folder. Copy **dualsense-ps5.dll** and **dualsense-ps5.ini** into the folder listed [for your layer](#pick-your-layer).
 3. Connect your controller and launch the game. Look for `mods/dualsense-ps5.log` to confirm the mod loaded.
 
@@ -66,7 +66,7 @@ The ZIP keeps calls on your **PC or headphones**, with haptics on. No Rust insta
 <details>
 <summary><strong>Verify the download or inspect the source</strong></summary>
 
-This experimental unsigned DLL was cross-compiled with Rust 1.88 and MinGW-w64. [Source snapshot](https://github.com/yadavsachinX/dualsense-vodka/tree/6faa3a5cbe559c41c19a3421b2f8b407ad49c884) · [Archive](downloads/DualSense-Win64.zip) · [Packaging script](tools/package.py)
+This experimental unsigned DLL was cross-compiled with Rust 1.88 and MinGW-w64. [Source snapshot](https://github.com/yadavsachinX/dualsense-vodkaEnhanced/tree/6faa3a5cbe559c41c19a3421b2f8b407ad49c884) · [Archive](downloads/DualSense-Win64.zip) · [Packaging script](tools/package.py)
 
 Run this in PowerShell from the folder containing the downloaded ZIP.
 
@@ -92,7 +92,7 @@ speaker=0
 | [Default preset](dualsense-ps5.ini) · `speaker=1` | Controller speaker when available | Keep their own settings |
 | [Quieter speaker](#presets) · `speaker_volume=35` | Controller at reduced volume | Keep their own settings |
 
-**Keep `haptics=1` for tactile feedback.** If you already use `scene_triggers=1`, leave it enabled. Both downloadable INIs start with optional cues off. Edit your current file to preserve custom settings.
+**Keep `haptics=1` for tactile feedback.** Both downloadable INIs and the preset builder start with custom pulses off. Edit your current file to preserve custom settings.
 
 <details>
 <summary><strong>Why can I still hear sound through the controller?</strong></summary>
@@ -111,9 +111,17 @@ Setting `speaker_volume=0` can silence routed dialogue. Use `speaker=0` to keep 
 > **[Try all eight events](docs/cue-explorer.html)** · Choose **Download raw file** on GitHub and open the saved HTML locally. Switch between PC and controller audio, preview the trigger response and export an INI. The preview works offline without touching the controller.
 
 > [!NOTE]
-> Experimental build. The Windows x64 DLL compiled and 33 portable tests passed with simulated writes. In-game timing and physical controller behavior still need verification.
+> Experimental build. The Windows x64 DLL compiled and 34 portable tests passed with simulated writes. In-game timing and physical controller behavior still need verification.
 
 ## Trigger map
+
+**Want just the native triggers?** Set `scene_triggers=0` in your current INI and restart the game. This leaves haptics, speaker routing and lights alone. If you exported a preset with an older builder, check this line even if you never switched on custom effects yourself.
+
+[VODKA’s vehicle code](https://github.com/skuza-oss/vodka/blob/da4549a766325faecbd58d7c0b830b1614d2b44b/crates/larp-loader/src/vehicle_notch.rs) supplies a notch about **70% through R2 travel** in eligible cars. The mod passes that through. No ViceHook or speed limiter is needed for the notch. Other layers choose their own trigger profiles.
+
+### Optional custom pulses
+
+The eight events below are additions made by this mod. For example, getting into a car can cause a brief R2 pulse even when you haven’t touched the accelerator. These cues are separate from the game’s trigger effects.
 
 Select **[L2](#left-trigger)**, **[R2](#right-trigger)** or **[both](#both-triggers)**. Times are requested durations. [Read the cue logic](src/cues.rs).
 
@@ -170,7 +178,7 @@ and power off the controller. Avoid forcing the trigger.
 Expand one option. Replace the matching keys under `[dualsense-ps5]` in the [INI](dualsense-ps5.ini), then restart. These snippets change only the listed keys.
 
 <details>
-<summary><strong>Event cues · health, driving, stealth and wanted level</strong></summary>
+<summary><strong>Custom pulses · health, driving, stealth and wanted level</strong></summary>
 
 ```ini
 scene_triggers=1
@@ -185,7 +193,7 @@ player_lights=ammo
 </details>
 
 <details>
-<summary><strong>Stamina · switch the base reading</strong></summary>
+<summary><strong>Custom pulses · use stamina instead of health</strong></summary>
 
 ```ini
 scene_triggers=1
@@ -218,11 +226,10 @@ lightbar_fuel=1
 </details>
 
 <details>
-<summary><strong>Native triggers · disable added cues and the speed limiter</strong></summary>
+<summary><strong>Native triggers · keep your speed limiter preference</strong></summary>
 
 ```ini
 scene_triggers=0
-speed_limiter=0
 ```
 
 </details>
